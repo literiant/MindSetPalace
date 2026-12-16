@@ -2,9 +2,9 @@
 (function (M) {
   var el = M.el, esc = M.esc;
   M.state = { view: 'atlas', query: '', sound: true };
-  /* 界面元素显隐：控制台默认关闭，其余默认显示 */
-  M.ui = { rail: false, legend: true, lens: true, stats: true };
-  var UIKEY = 'mp.ui.v1';
+  /* 界面元素显隐：控制台默认关闭，星图浮层默认收起为一个图标 */
+  M.ui = { rail: false, hud: true };
+  var UIKEY = 'mp.ui.v2';
   var atlas, drawer, toastT = 0;
 
   function loadUI() {
@@ -17,9 +17,7 @@
   M.applyUI = function () {
     var b = document.body;
     b.classList.toggle('rail-closed', !M.ui.rail);
-    b.classList.toggle('no-legend', !M.ui.legend);
-    b.classList.toggle('no-lens', !M.ui.lens);
-    b.classList.toggle('no-stats', !M.ui.stats);
+    b.classList.toggle('no-hud', !M.ui.hud);
     var t = document.getElementById('railtoggle');
     if (t) {
       t.classList.toggle('act', M.ui.rail);
@@ -27,7 +25,9 @@
       t.setAttribute('aria-label', t.title);
       t.setAttribute('aria-expanded', M.ui.rail ? 'true' : 'false');
     }
-    if (styleRefs.vis) Object.keys(styleRefs.vis).forEach(function (k) { styleRefs.vis[k].classList.toggle('on', !!M.ui[k]); });
+    if (styleRefs.vis) Object.keys(styleRefs.vis).forEach(function (k) {
+      if (styleRefs.vis[k]) styleRefs.vis[k].classList.toggle('on', !!M.ui[k]);
+    });
   };
   M.setUI = function (k, v) {
     M.ui[k] = v; saveUI(); M.applyUI();
@@ -273,18 +273,18 @@
   function buildRail() {
     var rail = document.getElementById('rail');
     rail.innerHTML = '';
-    var head = el('div', 'rail-head', '<div class="rt">' + M.icon('panel') + '<h2>控制台</h2><span class="tag">LIVE</span></div>');
+    var head = el('div', 'rail-head', '<div class="rt">' + M.icon('panel') + '<h2>控制台</h2></div>');
     var close = el('button', 'rail-close', M.icon('x'));
     close.title = '收起控制台 · C';
     close.setAttribute('aria-label', '收起控制台');
     close.onclick = function () {
       M.setUI('rail', false);
-      M.toast(window.innerWidth > 900 ? '控制台已收起 · 按 C 或点右侧「控制台」唤回' : '控制台已收起 · 点顶栏的控制台图标唤回');
+      M.toast(window.innerWidth > 900 ? '控制台已收起 · 按 C 或点右侧图标唤回' : '控制台已收起 · 点顶栏的控制台图标唤回');
     };
     head.querySelector('.rt').appendChild(close);
     var tabs = el('div', 'rail-tabs');
     var pAtlas = el('div', 'rail-panel on'), pStyle = el('div', 'rail-panel');
-    [['atlas', '星图 · SCENE', 'atlas'], ['style', '外观 · STYLE', 'style']].forEach(function (o, i) {
+    [['atlas', '星图', 'atlas'], ['style', '外观', 'style']].forEach(function (o, i) {
       var b = el('button', i === 0 ? 'on' : '', M.icon(o[2]) + '<span>' + o[1] + '</span>');
       b.onclick = function () {
         tabs.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
@@ -355,17 +355,22 @@
     advBox.appendChild(g5);
 
     var g6 = el('div', 'grp', grpHead('03', 'zap', '动作'));
-    var row = el('div', 'btnrow');
-    var bReset = el('button', 'btn', M.il('reset', '重置视角'));
+    var row = el('div', 'btnrow icons');
+    function icoBtn(ic, label, acc) {
+      var b = el('button', 'btn' + (acc ? ' acc' : '') + ' ico', M.icon(ic));
+      b.title = label; b.setAttribute('aria-label', label);
+      return b;
+    }
+    var bReset = icoBtn('reset', '重置视角');
     bReset.onclick = function () { atlas.reset(); M.toast('视角与固定节点已重置'); };
-    var bRand = el('button', 'btn', M.il('dice', '随机重排'));
+    var bRand = icoBtn('dice', '随机重排');
     bRand.onclick = function () { atlas.randomize(); Audio.sweep(); M.toast('已重新撒点，力学会自行收敛'); };
-    var bPng = el('button', 'btn acc', M.il('image', '导出星图 PNG'));
+    var bPng = icoBtn('image', '导出星图 PNG', true);
     bPng.onclick = function () {
       if (M.state.view !== 'atlas') { M.setView('atlas'); }
       setTimeout(function () { download('思维宫殿-星图.png', atlas.exportPNG()); M.toast('已导出当前星图状态'); }, 120);
     };
-    var bJson = el('button', 'btn', M.il('braces', '导出图谱 JSON'));
+    var bJson = icoBtn('braces', '导出图谱 JSON');
     bJson.onclick = function () {
       var data = {
         meta: { title: '编程思维宫殿', generated: new Date().toISOString(), stats: M.STATS },
@@ -378,7 +383,7 @@
       downloadText('思维宫殿-知识图谱.json', JSON.stringify(data, null, 2), 'application/json');
       M.toast('已导出 ' + M.STATS.nodes + ' 概念 / ' + M.STATS.edges + ' 关系');
     };
-    var bMd = el('button', 'btn wide', M.il('fileText', '导出全部卡片 Markdown'));
+    var bMd = icoBtn('fileText', '导出全部卡片 Markdown');
     bMd.onclick = function () {
       var out = '# 编程思维宫殿 · 知识卡片全集\n\n> ' + M.STATS.nodes + ' 张卡片 · ' + M.STATS.edges + ' 条关系 · 导出于 ' + new Date().toISOString().slice(0, 10) + '\n\n';
       M.LAYERS.forEach(function (L) {
@@ -404,18 +409,13 @@
     rail_.appendChild(g6);
     rail_.appendChild(advanced('scene', function (b) { drain(advBox, b); }));
 
-    var foot = el('div', '');
-    foot.style.cssText = 'margin-top:16px;font-family:var(--mono);font-size:calc(9.5px*var(--ui));color:var(--ink3);line-height:1.9;letter-spacing:.06em';
-    foot.innerHTML = '拖拽平移 · 滚轮缩放 · 拖动节点固定<br>双击聚焦 · 双击空白复位<br>1–7 视图 · / 搜索 · C 控制台 · F 沉浸';
-    rail_.appendChild(foot);
-
     buildStylePanel(pStyle);
     buildRailOpen();
   }
 
   /* 右缘常驻唤出条：控制台默认关闭，但它永远找得回来 */
   function buildRailOpen() {
-    var b = el('button', 'rail-open', M.icon('panel') + '<span class="vt">控制台</span>');
+    var b = el('button', 'rail-open', M.icon('panel'));
     b.title = '打开控制台 · C';
     b.setAttribute('aria-label', '打开控制台');
     b.onclick = function () { M.setUI('rail', true); };
@@ -486,12 +486,8 @@
     styleRefs.vis = {};
     styleRefs.vis.rail = uiToggle(s5, '控制台 · C', 'panel',
       function () { return M.ui.rail; }, function (v) { M.setUI('rail', v); });
-    styleRefs.vis.legend = uiToggle(s5, '图例与筛选', 'tag',
-      function () { return M.ui.legend; }, function (v) { M.setUI('legend', v); });
-    styleRefs.vis.lens = uiToggle(s5, '透镜说明', 'eye',
-      function () { return M.ui.lens; }, function (v) { M.setUI('lens', v); });
-    styleRefs.vis.stats = uiToggle(s5, '状态提示', 'activity',
-      function () { return M.ui.stats; }, function (v) { M.setUI('stats', v); });
+    styleRefs.vis.hud = uiToggle(s5, '星图浮层 · 图例与筛选', 'filter',
+      function () { return M.ui.hud; }, function (v) { M.setUI('hud', v); });
     var tImm = uiToggle(s5, '沉浸模式 · F', 'expand',
       function () { return document.body.classList.contains('immersive'); },
       function (v) { M.setImmersive(v); });
@@ -514,14 +510,18 @@
     advBox.appendChild(s4b);
 
     var s6 = el('div', 'grp', grpHead('05', 'zap', '动作'));
-    var row = el('div', 'btnrow');
-    var bReset = el('button', 'btn', M.il('reset', '重置外观'));
+    var r6 = el('div', 'btnrow icons');
+    var bReset = el('button', 'btn ico', M.icon('reset'));
+    bReset.title = '重置外观'; bReset.setAttribute('aria-label', '重置外观');
     bReset.onclick = function () { M.setTheme('cinema'); M.toast('外观已回到「深空影院」'); };
-    var bRand = el('button', 'btn', M.il('dice', '随机外观'));
+    var bRand = el('button', 'btn ico', M.icon('dice'));
+    bRand.title = '随机外观'; bRand.setAttribute('aria-label', '随机外观');
     bRand.onclick = function () { var t = M.randomStyle(); Audio.sweep(); M.toast('随机配方 · 底子取自「' + t.n + '」'); };
-    var bExp = el('button', 'btn acc', M.il('braces', '导出主题 JSON'));
+    var bExp = el('button', 'btn ico acc', M.icon('braces'));
+    bExp.title = '导出主题 JSON'; bExp.setAttribute('aria-label', '导出主题 JSON');
     bExp.onclick = function () { M.exportTheme(); };
-    var bImp = el('button', 'btn', M.il('upload', '导入主题'));
+    var bImp = el('button', 'btn ico', M.icon('upload'));
+    bImp.title = '导入主题'; bImp.setAttribute('aria-label', '导入主题');
     var file = el('input', ''); file.type = 'file'; file.accept = '.json,application/json'; file.style.display = 'none';
     file.onchange = function () {
       var f = file.files && file.files[0]; if (!f) return;
@@ -543,8 +543,8 @@
     bImp.onclick = function () { file.click(); };
     var bLab = el('button', 'btn wide', M.il('flask', '打开风格实验室 · 范式图与术语表'));
     bLab.onclick = function () { M.setView('style'); };
-    row.appendChild(bReset); row.appendChild(bRand); row.appendChild(bExp); row.appendChild(bImp); row.appendChild(bLab);
-    s6.appendChild(row); s6.appendChild(file);
+    r6.appendChild(bReset); r6.appendChild(bRand); r6.appendChild(bExp); r6.appendChild(bImp);
+    s6.appendChild(r6); s6.appendChild(bLab); s6.appendChild(file);
     p.appendChild(s6);
     p.appendChild(advanced('style', function (b) { drain(advBox, b); }));
   }
@@ -690,9 +690,65 @@
     updateLens();
   };
 
-  /* ── HUD ── */
+  /* ── 星图浮层：默认只留一个图标按钮，展开才看图例、透镜、统计与操作提示 ── */
+  var hudOpen = false, hudBtn = null, hudPop = null;
+  function setHubOpen(on) {
+    hudOpen = !!on;
+    if (hudPop) hudPop.classList.toggle('on', hudOpen);
+    if (hudBtn) {
+      hudBtn.classList.toggle('on', hudOpen);
+      hudBtn.setAttribute('aria-expanded', hudOpen ? 'true' : 'false');
+    }
+    if (!on) Audio.blip(2, false);
+  }
+  /* 有筛选条件时在图标上亮一个小圆点，不展开也能察觉 */
+  function markFilter() {
+    if (!hudBtn) return;
+    var all = M.LAYERS.every(function (L) { return atlas.filterLayers[L.id]; }) &&
+      M.THREADS.every(function (T) { return atlas.filterThreads[T.id]; });
+    hudBtn.classList.toggle('act', !all);
+  }
+  function buildHud() {
+    hudBtn = document.getElementById('hudbtn');
+    hudPop = document.getElementById('hudpop');
+    hudPop.innerHTML =
+      '<div class="hud-head">' +
+        '<span class="hud-title">' + M.icon('filter') + '<span>图例与筛选</span></span>' +
+        '<div class="hud-tools">' +
+          '<button class="chip sm" id="legAll">' + M.il('check', '全选') + '</button>' +
+          '<button class="chip sm" id="legNone">' + M.il('ban', '全不选') + '</button>' +
+          '<button class="hud-x" id="hudx" title="收起" aria-label="收起">' + M.icon('x') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="lens-wrap" id="hud-lens"><div class="lens" id="lens"></div></div>' +
+      '<div class="hud-sec"><div class="hud-lb">层级 · LAYER</div><div class="legend" id="legend"></div></div>' +
+      '<div class="hud-sec"><div class="hud-lb">主线 · THREAD</div><div class="legend" id="legend-t"></div></div>' +
+      '<div class="hud-foot">' +
+        '<div class="statline" id="stats"></div>' +
+        '<div class="hint hud-hint-d"><b>拖拽</b> 平移 · <b>滚轮</b> 缩放 · <b>点击</b> 卡片 · <b>双击</b> 聚焦</div>' +
+        '<div class="hint hud-hint-t"><b>单指</b> 平移 · <b>双指</b> 缩放 · <b>轻点</b> 卡片</div>' +
+      '</div>';
+    hudBtn.innerHTML = M.icon('filter');
+    hudBtn.onclick = function () { setHubOpen(!hudOpen); Audio.blip(hudOpen ? 5 : 2, false); };
+    document.getElementById('hudx').onclick = function () { setHubOpen(false); };
+    document.getElementById('legAll').onclick = function () {
+      M.LAYERS.forEach(function (L) { atlas.filterLayers[L.id] = true; });
+      M.THREADS.forEach(function (T) { atlas.filterThreads[T.id] = true; });
+      atlas.applyFilter(); M.syncLegend(); Audio.blip(6, false);
+    };
+    document.getElementById('legNone').onclick = function () {
+      M.LAYERS.forEach(function (L) { atlas.filterLayers[L.id] = false; });
+      M.THREADS.forEach(function (T) { atlas.filterThreads[T.id] = false; });
+      atlas.applyFilter(); M.syncLegend(); Audio.blip(1, false);
+    };
+    document.addEventListener('pointerdown', function (e) {
+      if (hudOpen && !e.target.closest('.hud-pop, .hud-btn')) setHubOpen(false);
+    });
+  }
+
   function updateLens() {
     var box = document.getElementById('lens');
+    if (!box) return;
     var P = atlas.P;
     var map = {
       layer: { k: 'COLOR · 层级', t: '暖色是人的意图，冷色是机器的执行', d: '从 L0 的琥珀到 L8 的青绿，色温本身就是抽象梯度。L10 的红色标记第五个维度：学习。' },
@@ -712,12 +768,14 @@
       return '<span><i style="background:' + c[0] + ';box-shadow:0 0 7px ' + c[0] + '"></i>' + esc(c[1]) + '</span>';
     }).join('') + '</div>' : '';
     box.innerHTML = '<div class="k">' + M.icon('filter') + '<span>' + m.k + '</span></div><div class="t">' + m.t + '</div><div class="d">' + m.d + '</div>' + key;
-    box.parentNode.classList.toggle('nokey', !keys);
+    var wrap = document.getElementById('hud-lens');
+    if (wrap) wrap.classList.toggle('nokey', !keys);
   }
 
   function buildLegend() {
     var box = document.getElementById('legend');
-    box.innerHTML = '';
+    var tbox = document.getElementById('legend-t');
+    box.innerHTML = ''; tbox.innerHTML = '';
     M.LAYERS.forEach(function (L) {
       var b = el('button', 'chip on', '<span class="dot" style="background:' + L.hue + ';color:' + L.hue + '"></span>' + L.code);
       b.title = L.n + ' · ' + M.NODES.filter(function (n) { return n.L === L.id; }).length + ' 概念';
@@ -725,41 +783,39 @@
         atlas.filterLayers[L.id] = !atlas.filterLayers[L.id];
         b.classList.toggle('off', !atlas.filterLayers[L.id]);
         b.classList.toggle('on', atlas.filterLayers[L.id]);
-        atlas.applyFilter(); Audio.blip(L.id, false);
+        atlas.applyFilter(); markFilter(); Audio.blip(L.id, false);
       };
       box.appendChild(b);
     });
-    var sep = el('span', ''); sep.style.cssText = 'width:8px'; box.appendChild(sep);
     M.THREADS.forEach(function (T) {
       var b = el('button', 'chip on', '<span class="dot" style="background:' + T.hue + ';color:' + T.hue + '"></span>' + esc(T.n));
       b.onclick = function () {
         atlas.filterThreads[T.id] = !atlas.filterThreads[T.id];
         b.classList.toggle('off', !atlas.filterThreads[T.id]);
         b.classList.toggle('on', atlas.filterThreads[T.id]);
-        atlas.applyFilter();
+        atlas.applyFilter(); markFilter();
       };
-      box.appendChild(b);
+      tbox.appendChild(b);
     });
-    var all = el('button', 'chip', M.il('check', '全选'));
-    all.onclick = function () {
-      M.LAYERS.forEach(function (L) { atlas.filterLayers[L.id] = true; });
-      M.THREADS.forEach(function (T) { atlas.filterThreads[T.id] = true; });
-      atlas.applyFilter(); M.syncLegend();
-    };
-    box.appendChild(all);
   }
   M.syncLegend = function () {
-    var box = document.getElementById('legend');
+    var box = document.getElementById('legend'), tbox = document.getElementById('legend-t');
+    if (!box) return;
     var chips = box.querySelectorAll('.chip');
     M.LAYERS.forEach(function (L, i) {
+      if (!chips[i]) return;
       chips[i].classList.toggle('off', !atlas.filterLayers[L.id]);
       chips[i].classList.toggle('on', !!atlas.filterLayers[L.id]);
     });
-    M.THREADS.forEach(function (T, i) {
-      var c = chips[M.LAYERS.length + 1 + i];
-      c.classList.toggle('off', !atlas.filterThreads[T.id]);
-      c.classList.toggle('on', !!atlas.filterThreads[T.id]);
-    });
+    if (tbox) {
+      var tchips = tbox.querySelectorAll('.chip');
+      M.THREADS.forEach(function (T, i) {
+        if (!tchips[i]) return;
+        tchips[i].classList.toggle('off', !atlas.filterThreads[T.id]);
+        tchips[i].classList.toggle('on', !!atlas.filterThreads[T.id]);
+      });
+    }
+    markFilter();
   };
 
   /* ── 视图切换 ── */
@@ -776,6 +832,7 @@
     }
     atlas.visible = (v === 'atlas');
     if (v === 'atlas') { atlas.resize(); atlas.start(); }
+    else if (hudOpen) setHubOpen(false);
     if (v === 'style') {
       if (window.innerWidth > 900) M.railTab(1);
       else if (styleRefs.tabs) styleRefs.tabs.querySelectorAll('button')[1].click();
@@ -871,7 +928,7 @@
     atlas.onDown = function () { Audio.resume(); };
     atlas.onPin = function (id) { M.toast('已固定「' + M.byId[id].n + '」· 双击空白可解除全部固定'); };
 
-    buildRail(); buildLegend(); buildSearch(); buildDock(); updateLens(); M.syncStyleUI();
+    buildRail(); buildHud(); buildLegend(); buildSearch(); buildDock(); updateLens(); M.syncStyleUI();
     loadUI(); M.applyUI();
     document.getElementById('stats').innerHTML =
       '<em>' + M.STATS.nodes + '</em> 概念 · <em>' + M.STATS.edges + '</em> 关系 · <em>' + M.STATS.full + '</em> 深卡';
@@ -929,6 +986,7 @@
       if (e.key === 'Escape') {
         if (M.lbClose) { M.lbClose(); return; }
         if (document.body.classList.contains('immersive')) { M.setImmersive(false); return; }
+        if (hudOpen) { setHubOpen(false); return; }
         closeCard(); return;
       }
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;

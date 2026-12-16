@@ -58,12 +58,9 @@
 
       <section class="view on" id="view-atlas">
         <canvas id="sky"></canvas>
-        <div class="hud hud-tl"><div class="lens" id="lens"></div></div>
-        <div class="hud hud-bl"><div class="legend" id="legend"></div></div>
-        <div class="hud hud-br">
-          <div class="statline" id="stats"></div>
-          <div class="hint"><b>拖拽</b> 平移 · <b>滚轮</b> 缩放 · <b>点击</b> 卡片 · <b>双击</b> 聚焦</div>
-          <div class="hint hint-touch"><b>单指</b> 平移 · <b>双指</b> 缩放 · <b>轻点</b> 卡片</div>
+        <div class="hud-pop" id="hudpop" role="dialog" aria-label="图例与筛选"></div>
+        <div class="hud-bar">
+          <button class="hud-btn" id="hudbtn" title="图例与筛选" aria-label="图例与筛选" aria-expanded="false"></button>
         </div>
       </section>
 

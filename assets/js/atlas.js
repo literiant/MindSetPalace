@@ -803,7 +803,7 @@
     function local(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 
     cv.addEventListener('pointerdown', function (e) {
-      cv.setPointerCapture(e.pointerId);
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 指针已释放或非真实输入 */ }
       self._autoFit = 0;
       var l = local(e); ptrs[e.pointerId] = l;
       var ids = Object.keys(ptrs);
