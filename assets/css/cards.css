@@ -1,0 +1,36 @@
+/* ── 卡片 ── */
+.toolbar { display: flex; flex-wrap: wrap; gap: calc(12px * var(--dens)); align-items: flex-end; margin-bottom: calc(26px * var(--dens)); padding-bottom: calc(16px * var(--dens)); border-bottom: 1px solid var(--hair); }
+.toolbar .sp { flex: 1; }
+.toolbar .fld { min-width: 132px; }
+.toolbar .fld > label { display: block; font-family: var(--mono); font-size: calc(8.5px * var(--ui)); letter-spacing: .2em; color: var(--ink4); margin-bottom: 3px; text-transform: uppercase; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); }
+.kcard {
+  background: var(--field); padding: calc(22px * var(--dens)) calc(22px * var(--dens)) calc(18px * var(--dens));
+  cursor: pointer; position: relative; overflow: hidden;
+  border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair);
+  transition: background var(--t2) var(--ease);
+  display: flex; flex-direction: column; gap: 10px; min-height: 210px;
+}
+.kcard::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--ch); opacity: .55; transition: opacity var(--t2), width var(--t2); }
+.kcard:hover { background: var(--surface); }
+.kcard:hover::before { opacity: 1; width: 3px; }
+.kc-top { display: flex; align-items: baseline; gap: 9px; }
+.kc-top .lc { font-family: var(--mono); font-size: calc(9px * var(--ui)); font-weight: 700; letter-spacing: .16em; color: var(--ch); }
+.kc-top .deg { font-family: var(--mono); font-size: calc(8.5px * var(--ui)); color: var(--ink3); margin-left: auto; letter-spacing: .1em; }
+.kc-top .deep { font-family: var(--mono); font-size: calc(8px * var(--ui)); letter-spacing: .12em; color: var(--acc); border: 1px solid var(--acc-line); border-radius: 20px; padding: 1px 7px 0; line-height: 1.5; }
+.kcard h3 { font-family: var(--serif); font-size: calc(20px * var(--ui)); font-weight: 700; letter-spacing: .02em; line-height: 1.3; color: var(--ink); }
+.kcard .en { font-family: var(--mono); font-size: calc(9px * var(--ui)); color: var(--ink3); letter-spacing: .1em; margin-top: -6px; }
+.kcard .ksec { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: start; }
+.kcard .ksec .kl { font-family: var(--mono); font-size: calc(8.5px * var(--ui)); letter-spacing: .12em; color: var(--ink3); padding-top: 5px; }
+.kcard .ksec p { font-size: calc(12.5px * var(--ui)); line-height: 1.76; color: var(--ink2); }
+.kcard .k-idea { margin: 0 -8px; padding: 8px 8px 8px 0; border-radius: var(--r); background: linear-gradient(90deg, var(--acc-soft), transparent 88%); }
+.kcard .k-idea .kl { color: var(--acc); }
+.kcard .k-idea p { color: var(--ink); font-family: var(--serif); font-size: calc(13.2px * var(--ui)); }
+.kcard .k-cost .kl { color: var(--warn); }
+.kcard .k-bound { border-top: 1px solid var(--hair); padding-top: 9px; }
+.kcard .k-bound .kl { color: var(--danger); }
+.kcard .foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: auto; padding-top: 2px; }
+.kcard .tg { font-family: var(--mono); font-size: calc(8.5px * var(--ui)); color: var(--ink3); letter-spacing: .1em; }
+.kcard .foot .tg + .tg::before { content: '·'; margin-right: 6px; color: var(--ink4); }
+.empty { text-align: center; padding: 80px 20px; color: var(--ink3); font-family: var(--serif); font-size: calc(17px * var(--ui)); grid-column: 1 / -1; background: var(--field); }
+

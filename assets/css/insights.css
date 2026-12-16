@@ -1,0 +1,10 @@
+/* ── 总纲 ── */
+.creed { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); margin-bottom: calc(26px * var(--dens)); }
+.creed .c { background: var(--field); padding: calc(20px * var(--dens)) calc(20px * var(--dens)); position: relative; transition: background var(--t2); border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.creed .c:hover { background: var(--surface); }
+.creed .c .k { font-family: var(--mono); font-size: calc(9px * var(--ui)); letter-spacing: .24em; color: var(--acc); }
+.creed .c .t { font-family: var(--serif); font-size: calc(16px * var(--ui)); font-weight: 700; margin: 10px 0 8px; line-height: 1.5; color: var(--ink); }
+.creed .c .d { font-size: calc(12px * var(--ui)); color: var(--ink2); line-height: 1.8; }
+.qthree { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: calc(18px * var(--dens)); margin: calc(22px * var(--dens)) 0 4px; }
+.qthree div { border-left: 1px solid var(--acc-line); padding: 4px 0 4px 16px; font-family: var(--serif); font-size: calc(15px * var(--ui)); color: var(--ink); line-height: 1.7; }
+

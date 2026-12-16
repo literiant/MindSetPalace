@@ -1,0 +1,29 @@
+/* ── 层析 ── */
+.strata { display: flex; flex-direction: column; }
+.stratum {
+  display: grid; grid-template-columns: 148px 1fr; gap: calc(28px * var(--dens)); align-items: start;
+  border-top: 1px solid var(--hair); padding: calc(24px * var(--dens)) 0; position: relative;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity calc(.6s * var(--dur)) var(--ease), transform calc(.6s * var(--dur)) var(--ease);
+}
+.stratum:last-child { border-bottom: 1px solid var(--hair); }
+.stratum.rev { opacity: 1; transform: none; }
+.stratum::before { content: ''; position: absolute; left: -14px; top: calc(26px * var(--dens)); width: 2px; height: 26px; background: var(--sh); opacity: .8; }
+.st-left .code { font-family: var(--mono); font-size: calc(34px * var(--ui)); font-weight: 700; color: var(--sh); letter-spacing: -.01em; line-height: 1; }
+.st-left .nm { font-family: var(--serif); font-size: calc(16px * var(--ui)); font-weight: 700; margin-top: 9px; letter-spacing: .04em; color: var(--ink); }
+.st-left .en { font-family: var(--mono); font-size: calc(8.5px * var(--ui)); color: var(--ink4); letter-spacing: .12em; margin-top: 5px; line-height: 1.6; }
+.st-left .dim { display: inline-block; margin-top: 10px; font-family: var(--mono); font-size: calc(9px * var(--ui)); letter-spacing: .14em; color: var(--ink3); border-bottom: 1px solid var(--hair2); padding-bottom: 2px; }
+.st-q { font-size: calc(14.5px * var(--ui)); color: var(--ink); margin-bottom: calc(16px * var(--dens)); font-family: var(--serif); letter-spacing: .02em; line-height: 1.7; }
+.st-q b { color: var(--sh); font-weight: 700; }
+.domains { display: flex; flex-direction: column; gap: calc(12px * var(--dens)); }
+.dom .dh { font-family: var(--mono); font-size: calc(9px * var(--ui)); color: var(--ink4); letter-spacing: .18em; margin-bottom: 7px; }
+.dom .items { display: flex; flex-wrap: wrap; gap: 4px; }
+.node-chip {
+  appearance: none; border: 1px solid transparent; border-bottom-color: var(--hair); background: none;
+  color: var(--ink2); font-family: var(--sans); font-size: calc(11.5px * var(--ui)); padding: 3px 8px;
+  border-radius: var(--r); cursor: pointer; transition: all var(--t1); position: relative;
+}
+.node-chip:hover { color: var(--ink); border-color: var(--hair2); background: var(--acc-soft); }
+.node-chip .mini { font-family: var(--mono); font-size: calc(8px * var(--ui)); color: var(--ink4); margin-left: 6px; letter-spacing: .08em; }
+.node-chip.hot { border-bottom-color: var(--sh); }
+

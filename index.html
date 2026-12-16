@@ -10,7 +10,22 @@
 <!-- 字体异步加载：网络不可达时不阻塞首屏渲染，自动回退到系统字体 -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="assets/css/palace.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/shell.css">
+<link rel="stylesheet" href="assets/css/rail.css">
+<link rel="stylesheet" href="assets/css/hud.css">
+<link rel="stylesheet" href="assets/css/drawer.css">
+<link rel="stylesheet" href="assets/css/page.css">
+<link rel="stylesheet" href="assets/css/strata.css">
+<link rel="stylesheet" href="assets/css/cards.css">
+<link rel="stylesheet" href="assets/css/matrix.css">
+<link rel="stylesheet" href="assets/css/classify.css">
+<link rel="stylesheet" href="assets/css/trace.css">
+<link rel="stylesheet" href="assets/css/insights.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/immersive.css">
+<link rel="stylesheet" href="assets/css/effects.css">
+<link rel="stylesheet" href="assets/css/responsive.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%2307060f'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23c264ff'/%3E%3Ccircle cx='24' cy='9' r='2.4' fill='%2322d3ee'/%3E%3Ccircle cx='8' cy='22' r='2' fill='%23ffc24b'/%3E%3C/svg%3E">
 </head>
 <body class="rail-closed">
@@ -30,15 +45,7 @@
       <span class="sub">Mind Palace</span>
     </div>
 
-    <nav class="nav" role="tablist" aria-label="视图">
-      <button class="tab" role="tab" data-view="atlas" aria-selected="true">星图<span class="en">ATLAS</span></button>
-      <button class="tab" role="tab" data-view="strata" aria-selected="false">层析<span class="en">STRATA</span></button>
-      <button class="tab" role="tab" data-view="cards" aria-selected="false">卡片<span class="en">CARDS</span></button>
-      <button class="tab" role="tab" data-view="matrix" aria-selected="false">矩阵<span class="en">MATRIX</span></button>
-      <button class="tab" role="tab" data-view="classify" aria-selected="false">归档器<span class="en">CLASSIFY</span></button>
-      <button class="tab" role="tab" data-view="trace" aria-selected="false">链路<span class="en">TRACE</span></button>
-      <button class="tab" role="tab" data-view="style" aria-selected="false">风格<span class="en">STYLE</span></button>
-    </nav>
+    <nav class="nav" role="tablist" aria-label="视图"></nav>
 
     <div class="search">
       <span class="ico"></span>
@@ -79,13 +86,47 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="assets/js/data-core.js"></script>
-<script src="assets/js/data-machine.js"></script>
-<script src="assets/js/data-system.js"></script>
-<script src="assets/js/theme.js"></script>
-<script src="assets/js/icons.js"></script>
-<script src="assets/js/atlas.js"></script>
-<script src="assets/js/views.js"></script>
+<script src="assets/js/core/events.js"></script>
+<script src="assets/js/core/state.js"></script>
+<script src="assets/js/core/dom.js"></script>
+<script src="assets/js/core/storage.js"></script>
+<script src="assets/js/core/io.js"></script>
+<script src="assets/js/core/audio.js"></script>
+<script src="assets/js/data/schema.js"></script>
+<script src="assets/js/data/nodes-l0-l4.js"></script>
+<script src="assets/js/data/nodes-l5-l8.js"></script>
+<script src="assets/js/data/nodes-l9-l10.js"></script>
+<script src="assets/js/data/trace.js"></script>
+<script src="assets/js/data/graph.js"></script>
+<script src="assets/js/design/theme-data.js"></script>
+<script src="assets/js/design/theme.js"></script>
+<script src="assets/js/design/icons.js"></script>
+<script src="assets/js/atlas/config.js"></script>
+<script src="assets/js/atlas/options.js"></script>
+<script src="assets/js/atlas/layout.js"></script>
+<script src="assets/js/atlas/simulation.js"></script>
+<script src="assets/js/atlas/renderer.js"></script>
+<script src="assets/js/atlas/interaction.js"></script>
+<script src="assets/js/atlas/export.js"></script>
+<script src="assets/js/atlas/atlas.js"></script>
+<script src="assets/js/views/registry.js"></script>
+<script src="assets/js/views/shared.js"></script>
+<script src="assets/js/views/atlas.js"></script>
+<script src="assets/js/views/strata.js"></script>
+<script src="assets/js/views/cards.js"></script>
+<script src="assets/js/views/matrix.js"></script>
+<script src="assets/js/views/classify.js"></script>
+<script src="assets/js/views/trace.js"></script>
+<script src="assets/js/views/style.js"></script>
+<script src="assets/js/ui/shell.js"></script>
+<script src="assets/js/ui/sound.js"></script>
+<script src="assets/js/ui/router.js"></script>
+<script src="assets/js/ui/drawer.js"></script>
+<script src="assets/js/ui/rail.js"></script>
+<script src="assets/js/ui/hud.js"></script>
+<script src="assets/js/ui/immersive.js"></script>
+<script src="assets/js/ui/style-lab.js"></script>
+<script src="assets/js/ui/search.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

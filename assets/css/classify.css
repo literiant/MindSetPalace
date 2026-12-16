@@ -1,0 +1,45 @@
+/* ── 归档器 ── */
+.cls-grid { display: grid; grid-template-columns: 1fr 330px; gap: calc(34px * var(--dens)); align-items: start; }
+.cls-input { display: flex; gap: 10px; margin-bottom: calc(22px * var(--dens)); align-items: flex-end; }
+.cls-input input {
+  flex: 1; background: none; border: 0; border-bottom: 1px solid var(--hair2); color: var(--ink);
+  font-family: var(--serif); font-size: calc(20px * var(--ui)); padding: 8px 2px; outline: none; border-radius: 0;
+  transition: border-color var(--t2);
+}
+.cls-input input::placeholder { color: var(--ink4); }
+.cls-input input:focus { border-color: var(--acc); }
+.qs-q { font-family: var(--serif); font-size: calc(14px * var(--ui)); color: var(--ink); line-height: 1.65; margin-top: 8px; }
+.cls-found {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  margin: 0 0 calc(18px * var(--dens)); padding: 12px 14px; border: 1px solid var(--acc-line);
+  border-left: 2px solid var(--acc); border-radius: var(--r); background: var(--acc-soft);
+  font-size: calc(12.5px * var(--ui)); line-height: 1.7; color: var(--ink2);
+}
+.cls-found b { color: var(--acc2); }
+.cls-found .btn { flex-shrink: 0; }
+.qcard { border-top: 1px solid var(--hair); padding: calc(20px * var(--dens)) 0; margin-bottom: calc(8px * var(--dens)); }
+.qcard .qn { font-family: var(--mono); font-size: calc(9px * var(--ui)); color: var(--acc); letter-spacing: .26em; }
+.qcard .qt { font-family: var(--serif); font-size: calc(21px * var(--ui)); font-weight: 700; margin: 10px 0 calc(16px * var(--dens)); line-height: 1.45; color: var(--ink); }
+.qopts { display: flex; flex-direction: column; gap: 1px; background: var(--hair); border: 1px solid var(--hair); }
+.qopt {
+  appearance: none; text-align: left; border: 0; background: var(--field);
+  color: var(--ink2); font-family: var(--sans); font-size: calc(13px * var(--ui)); padding: 12px 15px; cursor: pointer;
+  transition: all var(--t1); display: flex; align-items: center; gap: 12px;
+}
+.qopt:hover { background: var(--surface); color: var(--ink); padding-left: 20px; }
+.qopt .mk { font-family: var(--mono); font-size: calc(9.5px * var(--ui)); color: var(--acc); width: 18px; flex-shrink: 0; letter-spacing: .1em; }
+.qopt.picked { background: var(--acc-soft); color: var(--ink); }
+.trail { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: calc(18px * var(--dens)); }
+.trail span { font-family: var(--mono); font-size: calc(9px * var(--ui)); color: var(--ink4); letter-spacing: .12em; padding: 3px 0; margin-right: 12px; border-bottom: 1px solid var(--hair); }
+.trail span.done { color: var(--acc); border-bottom-color: var(--acc-line); }
+.result { border: 1px solid var(--hair2); border-left: 2px solid var(--acc); border-radius: var(--r); padding: calc(24px * var(--dens)); background: none; }
+.result h3 { font-family: var(--serif); font-size: calc(26px * var(--ui)); margin-bottom: 8px; color: var(--ink); }
+.result .rl { font-family: var(--mono); font-size: calc(11px * var(--ui)); color: var(--acc); letter-spacing: .1em; margin-bottom: calc(18px * var(--dens)); }
+.result .cost { font-size: calc(12.5px * var(--ui)); color: var(--ink2); line-height: 1.8; border-top: 1px solid var(--hair); padding-top: 12px; margin-top: 12px; }
+.known button {
+  appearance: none; border: 1px dashed var(--hair2); background: none; color: var(--ink3);
+  font-family: var(--sans); font-size: calc(11.5px * var(--ui)); padding: 5px 11px; border-radius: var(--r); cursor: pointer; transition: all var(--t1);
+}
+.known button:hover { color: var(--ink); border-color: var(--acc); border-style: solid; }
+.cls-side { position: sticky; top: 0; }
+

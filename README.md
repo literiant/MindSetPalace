@@ -83,27 +83,32 @@ node server.js
 
 ```
 MindSetPalace/
-├── index.html                  92 行   骨架：顶栏 / 七个视图容器 / 控制台 / 抽屉 / 浮层
-├── server.js                   10 行   可选的本地静态服务器
-├── README.md                           本文件
-├── 编程思维宫殿.md              792 行   原始设定稿（未改动）
-├── 编程思维宫殿·修订版.md        473 行   修订后的体系文本
-├── assets/
-│   ├── css/palace.css          848 行   全部样式，由 CSS 变量驱动
-│   ├── js/
-│   │   ├── data-core.js        184 行   坐标系定义 + L0–L4 概念
-│   │   ├── data-machine.js      89 行   L5–L8 概念
-│   │   ├── data-system.js      137 行   L9–L10 概念 + 案例穿透 + 关系图构建与统计
-│   │   ├── theme.js            204 行   美术方向引擎：6 预设 / 10 参数 / 20 术语 / 6 范式
-│   │   ├── icons.js             87 行   60 个手绘 24×24 描边图标，零依赖内联 SVG
-│   │   ├── atlas.js            940 行   Canvas 2D 星图：力学 / 相机 / 渲染 / 导出
-│   │   ├── views.js            639 行   六个 DOM 视图的构建器
-│   │   └── app.js              967 行   状态 / 显隐 / 控制台 / 抽屉 / 搜索 / 声音 / 快捷键 / 启动
-│   └── refs/                           6 张范式参考图（共 799 KB）
-└── snapshots/                          22 张验收快照
+├── index.html                  骨架 + 资源加载清单（CSS 16 个、JS 42 个，顺序即依赖）
+├── server.js                   可选的本地静态服务器
+├── README.md                   本文件
+├── 编程思维宫殿.md              原始设定稿（未改动）
+├── 编程思维宫殿·修订版.md        修订后的体系文本
+├── docs/                       设计文档库：背景 / 设计原则 / 文案规范 / 决策记录 / 架构设计
+└── assets/
+    ├── css/                    16 个职责单一的小文件，按原 palace.css 顺序加载
+    │   ├── tokens.css           设计令牌、重置、滚动条、颗粒材质
+    │   ├── shell.css            骨架、顶栏、导航、搜索
+    │   ├── rail.css             控制台与表单控件
+    │   ├── hud.css / drawer.css / immersive.css / effects.css
+    │   ├── page.css / strata.css / cards.css / matrix.css / classify.css / trace.css / insights.css / style.css
+    │   └── responsive.css       全部媒体查询（保持最后加载）
+    ├── js/
+    │   ├── core/                events / state / dom / storage / io / audio
+    │   ├── data/                schema + 三层概念节点 + trace + graph
+    │   ├── design/              theme-data（配方数据）/ theme（引擎）/ icons
+    │   ├── atlas/               config / options / layout / simulation / renderer / interaction / export / atlas
+    │   ├── ui/                  shell / sound / router / drawer / rail / hud / immersive / style-lab / search
+    │   ├── views/               registry / shared / atlas / strata / cards / matrix / classify / trace / style
+    │   └── app.js               112 行，只负责组装服务、接回调、绑快捷键与启动收尾
+    └── refs/                    6 张范式参考图
 ```
 
-加载顺序有依赖：`data-*` → `theme` → `icons` → `atlas` → `views` → `app`。数据先建坐标系，`icons.js` 必须先于任何视图脚本（视图构建时会调用 `M.icon()`），`app.js` 最后调用 `M.build()` 生成关系图与统计。
+加载顺序：`core` → `data` → `design` → `atlas` → `views` → `ui` → `app`。`app.js` 最后调用 `M.build()` 生成关系图与统计，并完成各服务初始化。目录边界、依赖规则与「加一个视图 / 一张卡片 / 一种布局」的扩展方式见 [`docs/05-架构设计.md`](docs/05-架构设计.md)。
 
 ---
 
@@ -331,7 +336,7 @@ RAII、智能指针、移动语义、GC、Actor、不可变数据、事务都在
 
 ### 6.2 Token 系统：美术方向的可调性从哪来
 
-`theme.js` 的 `M.applyStyle()` 把 20 个参数写成 CSS 自定义属性：
+`design/theme.js` 的 `M.applyStyle()` 把 20 个参数写成 CSS 自定义属性：
 
 ```
 --field --surface --overlay --scrim
@@ -342,7 +347,7 @@ RAII、智能指针、移动语义、GC、Actor、不可变数据、事务都在
 --ok --warn --danger --info
 ```
 
-`palace.css` 里**没有任何硬编码的尺寸、颜色、时长**——全部是 `calc(Npx * var(--ui))` 或 `var(--hair)`。所以拖一个滑杆，整站同步变化，不需要重新渲染任何 DOM。
+`assets/css/` 的组件样式里**没有任何硬编码的尺寸、颜色、时长**——全部是 `calc(Npx * var(--ui))` 或 `var(--hair)`。所以拖一个滑杆，整站同步变化，不需要重新渲染任何 DOM。
 
 Canvas 侧走另一条路：`M.applyStyle()` 末尾调用 `atlas.applyTheme(s)`，重建精灵与大气层，然后重绘。**同一个参数同时驱动 DOM 和 Canvas**，这是「高自定义带来的自由」在实现上的含义。
 
@@ -394,7 +399,7 @@ _aspect() {
 
 ### 6.7 图标系统：手绘描边，不用图标字体
 
-`assets/js/icons.js` 是一份 60 枚 24×24 内联 SVG 的字典，全部手绘路径：
+`assets/js/design/icons.js` 是一份 60 枚 24×24 内联 SVG 的字典，全部手绘路径：
 
 ```js
 M.icon('branch')            // → <svg class="ic" viewBox="0 0 24 24" …>
@@ -703,7 +708,7 @@ PNG 导出前会先强制重绘一帧，保证导出的就是你现在看到的�
 
 概念数据是纯字面量数组，加一张卡就是往对应层的 `M.add([...])` 里加一个对象。
 
-**文件归属**：L0–L4 在 `data-core.js`，L5–L8 在 `data-machine.js`，L9–L10 在 `data-system.js`（后两个文件里也有少量补进低层的卡片，按内容找最合适的位置即可，层号由 `L` 字段决定，不由文件决定）。
+**文件归属**：L0–L4 在 `assets/js/data/nodes-l0-l4.js`，L5–L8 在 `nodes-l5-l8.js`，L9–L10 在 `nodes-l9-l10.js`（后两个文件里也有少量补进低层的卡片，按内容找最合适的位置即可，层号由 `L` 字段决定，不由文件决定）。
 
 **字段表**：
 

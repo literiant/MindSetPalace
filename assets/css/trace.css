@@ -1,0 +1,23 @@
+/* ── 穿透 ── */
+.trace-grid { display: grid; grid-template-columns: 220px 1fr; gap: calc(36px * var(--dens)); align-items: start; }
+.case-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: calc(14px * var(--dens)); }
+.case-tabs .chip { padding: 6px 13px; font-size: calc(11.5px * var(--ui)); }
+.case-brief { font-size: calc(13px * var(--ui)); color: var(--ink2); line-height: 1.82; max-width: 78ch; margin-bottom: calc(14px * var(--dens)); }
+.trace-rail { position: sticky; top: 0; display: flex; flex-direction: column; }
+.tr-step {
+  appearance: none; border: 0; border-left: 1px solid var(--hair); background: none; text-align: left; cursor: pointer;
+  padding: 9px 13px; display: flex; align-items: center; gap: 12px; transition: all var(--t1);
+  color: var(--ink3); font-family: var(--sans); font-size: calc(12px * var(--ui));
+}
+.tr-step .n { font-family: var(--mono); font-size: calc(10.5px * var(--ui)); font-weight: 700; color: var(--th); width: 24px; letter-spacing: .08em; }
+.tr-step:hover { color: var(--ink2); border-left-color: var(--hair3); }
+.tr-step.on { border-left-color: var(--th); color: var(--ink); background: linear-gradient(90deg, var(--acc-soft), transparent 70%); }
+.tr-body { border-top: 1px solid var(--hair); padding: calc(24px * var(--dens)) 0 0; position: relative; }
+.tr-body .lay { font-family: var(--mono); font-size: calc(10px * var(--ui)); color: var(--th); letter-spacing: .24em; }
+.tr-body h2 { font-family: var(--serif); font-size: calc(32px * var(--ui)); font-weight: 700; margin: 12px 0 calc(18px * var(--dens)); line-height: 1.24; color: var(--ink); }
+.tr-body .txt { font-size: calc(14.5px * var(--ui)); color: var(--ink2); line-height: 1.94; margin-bottom: calc(18px * var(--dens)); max-width: 68ch; }
+.tr-nav { display: flex; gap: 8px; margin-top: calc(22px * var(--dens)); align-items: center; }
+.tr-nav .sp { flex: 1; }
+.tr-prog { height: 1px; background: var(--hair2); overflow: hidden; margin-bottom: calc(22px * var(--dens)); }
+.tr-prog i { display: block; height: 100%; background: var(--acc); transition: width calc(.5s * var(--dur)) var(--ease); }
+

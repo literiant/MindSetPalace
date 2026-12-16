@@ -1,0 +1,24 @@
+/* ── 页面排版 ── */
+.page { padding: calc(52px * var(--dens)) calc(48px * var(--dens)) calc(96px * var(--dens)); max-width: 1240px; margin: 0 auto; position: relative; z-index: 1; }
+.page-head { margin-bottom: calc(46px * var(--dens)); }
+.page-head .k { font-family: var(--mono); font-size: calc(9.5px * var(--ui)); letter-spacing: .34em; color: var(--acc); text-transform: uppercase; }
+.page-head h1 {
+  font-family: var(--serif); font-size: calc(clamp(34px, 4.6vw, 58px) * var(--ui)); font-weight: 700;
+  letter-spacing: .01em; margin: 14px 0 16px; line-height: 1.14; color: var(--ink);
+}
+.page-head h1 em { font-style: normal; color: var(--acc); }
+.page-head p { color: var(--ink2); font-size: calc(14.5px * var(--ui)); max-width: 64ch; line-height: 1.9; }
+.page-head .rule { height: 1px; background: var(--hair); margin-top: calc(30px * var(--dens)); }
+.sect-k { font-family: var(--mono); font-size: calc(9.5px * var(--ui)); letter-spacing: .28em; color: var(--ink3); text-transform: uppercase; display: flex; align-items: center; gap: 10px; margin: calc(40px * var(--dens)) 0 calc(18px * var(--dens)); font-weight: 400; }
+.sect-k .no { color: var(--acc); }
+.sect-k::after { content: ''; flex: 1; height: 1px; background: var(--hair); }
+.panel { border: 1px solid var(--hair); border-radius: var(--r2); padding: calc(20px * var(--dens)) calc(22px * var(--dens)); background: none; }
+.style-lab { padding-bottom: calc(10px * var(--dens)); }
+.style-lab .grp { padding: calc(18px * var(--dens)) 0 calc(6px * var(--dens)); }
+.style-lab .grp:first-child { padding-top: 0; }
+.railhint { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; font-size: calc(11px * var(--ui)); color: var(--ink2); line-height: 1.65; border-left: 2px solid var(--acc-line); padding: 5px 0 5px 11px; margin-bottom: calc(14px * var(--dens)); }
+.railhint > .ic { width: 13px; height: 13px; color: var(--acc); flex: none; margin-top: 3px; }
+.railhint > span { flex: 1; min-width: 0; }
+.railhint b { color: var(--ink); font-weight: 600; }
+.railhint .btn { width: 100%; margin-top: 3px; }
+

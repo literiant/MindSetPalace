@@ -1,0 +1,85 @@
+/* ═══ 思维宫殿 · 视觉语言 ═══
+   原则：中性场承载色彩，发丝线代替边框，排版代替装饰。
+   所有几何 / 字号 / 间距 / 时长都由 theme.js 写入的变量驱动。 */
+:root {
+  --field: #08070D;
+  --surface: #100E17;
+  --overlay: #17141F;
+  --scrim: rgba(4, 3, 8, .78);
+  --ink: #F4F1EA;
+  --ink2: #A8A2B8;
+  --ink3: #6E6880;
+  --ink4: #4A4557;
+  --acc: #FFC24B;
+  --acc2: #22D3EE;
+  --acc-rgb: 255, 194, 75;
+  --acc-soft: rgba(255, 194, 75, .14);
+  --acc-line: rgba(255, 194, 75, .42);
+  --hair: rgba(244, 241, 234, .09);
+  --hair2: rgba(244, 241, 234, .216);
+  --hair3: rgba(244, 241, 234, .36);
+  --ok: #35E0A1;
+  --warn: #FFC24B;
+  --danger: #FF4D5E;
+  --info: #2FB6FF;
+  --r: 3px;
+  --r2: 5px;
+  --ui: 1;
+  --dens: 1;
+  --chrome: .96;
+  --dur: 1;
+  --grain: .5;
+  --rail: 306px;
+  --top: 64px;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --sans: "Inter", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+  --ease: cubic-bezier(.22, .68, .32, 1);
+  --ease-out: cubic-bezier(.16, .84, .28, 1);
+  --t1: calc(.16s * var(--dur));
+  --t2: calc(.28s * var(--dur));
+  --t3: calc(.46s * var(--dur));
+}
+[data-mode="light"] { --scrim: rgba(244, 241, 234, .8); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--field); color: var(--ink);
+  font-family: var(--sans); font-size: calc(14px * var(--ui)); line-height: 1.68;
+  overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  transition: background var(--t3) var(--ease), color var(--t3) var(--ease);
+}
+::selection { background: rgba(var(--acc-rgb), .3); color: var(--ink); }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* ── 滚动条：用本页自己的语言画 ── */
+.scroll, .rail, .dr-body, .suggest, .view.scrollable, .matrix-wrap, .cls-side, .term-list {
+  scrollbar-width: thin; scrollbar-color: var(--hair3) transparent;
+}
+.scroll::-webkit-scrollbar, .rail::-webkit-scrollbar, .dr-body::-webkit-scrollbar,
+.suggest::-webkit-scrollbar, .view.scrollable::-webkit-scrollbar, .matrix-wrap::-webkit-scrollbar,
+.cls-side::-webkit-scrollbar, .term-list::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll::-webkit-scrollbar-track, .rail::-webkit-scrollbar-track, .dr-body::-webkit-scrollbar-track,
+.suggest::-webkit-scrollbar-track, .view.scrollable::-webkit-scrollbar-track,
+.matrix-wrap::-webkit-scrollbar-track, .cls-side::-webkit-scrollbar-track, .term-list::-webkit-scrollbar-track {
+  background: transparent; border-left: 1px solid var(--hair);
+}
+.scroll::-webkit-scrollbar-thumb, .rail::-webkit-scrollbar-thumb, .dr-body::-webkit-scrollbar-thumb,
+.suggest::-webkit-scrollbar-thumb, .view.scrollable::-webkit-scrollbar-thumb,
+.matrix-wrap::-webkit-scrollbar-thumb, .cls-side::-webkit-scrollbar-thumb, .term-list::-webkit-scrollbar-thumb {
+  background: var(--hair3); border-radius: 0; border: 2px solid transparent; background-clip: padding-box;
+}
+.scroll::-webkit-scrollbar-thumb:hover, .rail::-webkit-scrollbar-thumb:hover,
+.dr-body::-webkit-scrollbar-thumb:hover, .view.scrollable::-webkit-scrollbar-thumb:hover,
+.term-list::-webkit-scrollbar-thumb:hover { background: var(--acc); background-clip: padding-box; }
+.scroll::-webkit-scrollbar-corner, .rail::-webkit-scrollbar-corner { background: transparent; }
+
+/* ── 材质：颗粒 + 环境光 ── */
+.grain-layer {
+  position: fixed; inset: 0; z-index: 150; pointer-events: none;
+  opacity: calc(.05 * var(--grain)); mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-mode="light"] .grain-layer { mix-blend-mode: multiply; opacity: calc(.07 * var(--grain)); }
+
