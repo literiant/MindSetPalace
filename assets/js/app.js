@@ -282,134 +282,35 @@
       M.toast(window.innerWidth > 900 ? '控制台已收起 · 按 C 或点右侧图标唤回' : '控制台已收起 · 点顶栏的控制台图标唤回');
     };
     head.querySelector('.rt').appendChild(close);
-    var tabs = el('div', 'rail-tabs');
-    var pAtlas = el('div', 'rail-panel on'), pStyle = el('div', 'rail-panel');
-    [['atlas', '星图', 'atlas'], ['style', '外观', 'style']].forEach(function (o, i) {
-      var b = el('button', i === 0 ? 'on' : '', M.icon(o[2]) + '<span>' + o[1] + '</span>');
-      b.onclick = function () {
-        tabs.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
-        b.classList.add('on');
-        pAtlas.classList.toggle('on', o[0] === 'atlas');
-        pStyle.classList.toggle('on', o[0] === 'style');
-        Audio.blip(i * 4, false);
-      };
-      tabs.appendChild(b);
-    });
-    head.appendChild(tabs); rail.appendChild(head);
-    rail.appendChild(pAtlas); rail.appendChild(pStyle);
-    styleRefs.tabs = tabs; styleRefs.pAtlas = pAtlas; styleRefs.pStyle = pStyle;
-    var rail_ = pAtlas, advBox = el('div', '');
+    rail.appendChild(head);
 
-    var g1 = el('div', 'grp', grpHead('01', 'layout', '布局与着色'));
-    var seg = el('div', 'seg');
-    [['nebula', '星云'], ['strata', '层序'], ['orbit', '星环'], ['thread', '主线']].forEach(function (o) {
-      var b = el('button', atlas.P.layout === o[0] ? 'on' : '', o[1]);
-      b.onclick = function () {
-        atlas.P.layout = o[0];
-        seg.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
-        b.classList.add('on');
-        if (o[0] === 'strata') { atlas.rot = 0; }
-        atlas._autoFit = 2.4;
-        Audio.sweep(); updateLens();
-      };
-      seg.appendChild(b);
-    });
-    ctlRefs.seg = seg; g1.appendChild(seg);
-    var c2 = el('div', 'ctl'); c2.style.marginTop = '10px';
-    c2.innerHTML = '<div class="lbl"><b>着色依据</b></div>';
-    var cs = el('select', '');
-    [['layer', '层级 · 抽象梯度'], ['dim', '维度 · 四个观察方向'], ['bind', '元轴 A · 绑定时机'], ['ind', '元轴 B · 间接层数'], ['thread', '横向主线']].forEach(function (o) {
-      var op = el('option', '', o[1]); op.value = o[0]; cs.appendChild(op);
-    });
-    cs.value = atlas.P.colorBy;
-    cs.onchange = function () { atlas.P.colorBy = cs.value; updateLens(); Audio.blip(4, false); };
-    c2.appendChild(cs); g1.appendChild(c2); ctlRefs.color = cs;
-    rail_.appendChild(g1);
+    var hint = el('div', 'railhint', M.icon('info') + '<span>这里只放星图的力学、渲染与显示微调；<b>布局、着色、关系边</b>和<b>图例筛选</b>都在星图左下角的圆形按钮里。</span><button class="btn">回到星图查看效果</button>');
+    hint.id = 'railhint';
+    hint.querySelector('button').onclick = function () { M.setView('atlas'); };
+    rail.appendChild(hint);
 
-    var g2 = el('div', 'grp', grpHead('A1', 'wind', '力学'));
-    ctlRefs.repulsion = slider(g2, 'repulsion', '斥力', .2, 3, .05, function (v) { return v.toFixed(2) + '×'; });
-    ctlRefs.linkDist = slider(g2, 'linkDist', '连线张力', .4, 2.6, .05, function (v) { return v.toFixed(2) + '×'; });
-    ctlRefs.speed = slider(g2, 'speed', '时间流速', 0, 2.5, .05, function (v) { return v === 0 ? '暂停' : v.toFixed(2) + '×'; });
-    advBox.appendChild(g2);
+    var g1 = el('div', 'grp', grpHead('A1', 'wind', '力学'));
+    ctlRefs.repulsion = slider(g1, 'repulsion', '斥力', .2, 3, .05, function (v) { return v.toFixed(2) + '×'; });
+    ctlRefs.linkDist = slider(g1, 'linkDist', '连线张力', .4, 2.6, .05, function (v) { return v.toFixed(2) + '×'; });
+    ctlRefs.speed = slider(g1, 'speed', '时间流速', 0, 2.5, .05, function (v) { return v === 0 ? '暂停' : v.toFixed(2) + '×'; });
+    rail.appendChild(g1);
 
-    var g3 = el('div', 'grp', grpHead('A2', 'sun', '渲染'));
-    ctlRefs.nodeScale = slider(g3, 'nodeScale', '节点尺度', .4, 2.4, .05, function (v) { return v.toFixed(2) + '×'; });
-    ctlRefs.glow = slider(g3, 'glow', '星云辉光', 0, 2, .05);
-    ctlRefs.depth = slider(g3, 'depth', '景深', 0, 1, .02);
-    ctlRefs.dust = slider(g3, 'dust', '尘埃密度', 0, 1, .02, function (v) { return Math.round(v * 420); });
-    ctlRefs.edgeAlpha = slider(g3, 'edgeAlpha', '边可见度', 0, 1, .02);
-    ctlRefs.curve = slider(g3, 'curve', '连线曲率', 0, 1.4, .05);
-    ctlRefs.labels = slider(g3, 'labels', '标签密度', 0, 1, .02, function (v) { return Math.round(v * 100) + '%'; });
-    advBox.appendChild(g3);
+    var g2 = el('div', 'grp', grpHead('A2', 'sun', '渲染'));
+    ctlRefs.nodeScale = slider(g2, 'nodeScale', '节点尺度', .4, 2.4, .05, function (v) { return v.toFixed(2) + '×'; });
+    ctlRefs.glow = slider(g2, 'glow', '星云辉光', 0, 2, .05);
+    ctlRefs.depth = slider(g2, 'depth', '景深', 0, 1, .02);
+    ctlRefs.dust = slider(g2, 'dust', '尘埃密度', 0, 1, .02, function (v) { return Math.round(v * 420); });
+    ctlRefs.edgeAlpha = slider(g2, 'edgeAlpha', '边可见度', 0, 1, .02);
+    ctlRefs.curve = slider(g2, 'curve', '连线曲率', 0, 1.4, .05);
+    ctlRefs.labels = slider(g2, 'labels', '标签密度', 0, 1, .02, function (v) { return Math.round(v * 100) + '%'; });
+    rail.appendChild(g2);
 
-    var g4 = el('div', 'grp', grpHead('02', 'share', '关系边'));
-    ctlRefs.showDep = toggle(g4, 'showDep', '依赖 · ' + M.STATS.dep + ' 条');
-    ctlRefs.showCo = toggle(g4, 'showCo', '可组合 · ' + M.STATS.co + ' 条');
-    ctlRefs.showCf = toggle(g4, 'showCf', '易混淆 · ' + M.STATS.cf + ' 条');
-    rail_.appendChild(g4);
+    var g3 = el('div', 'grp', grpHead('A3', 'eye', '显示'));
+    ctlRefs.grid = toggle(g3, 'grid', '坐标网格', function (v) { if (styleRefs.grid) styleRefs.grid.classList.toggle('on', v); });
+    ctlRefs.drift = toggle(g3, 'drift', '缓慢自转');
+    ctlRefs.focus = toggle(g3, 'focus', '邻域聚焦');
+    rail.appendChild(g3);
 
-    var g5 = el('div', 'grp', grpHead('A3', 'eye', '显示'));
-    ctlRefs.grid = toggle(g5, 'grid', '坐标网格', function (v) { if (styleRefs.grid) styleRefs.grid.classList.toggle('on', v); });
-    ctlRefs.drift = toggle(g5, 'drift', '缓慢自转');
-    ctlRefs.focus = toggle(g5, 'focus', '邻域聚焦');
-    advBox.appendChild(g5);
-
-    var g6 = el('div', 'grp', grpHead('03', 'zap', '动作'));
-    var row = el('div', 'btnrow icons');
-    function icoBtn(ic, label, acc) {
-      var b = el('button', 'btn' + (acc ? ' acc' : '') + ' ico', M.icon(ic));
-      b.title = label; b.setAttribute('aria-label', label);
-      return b;
-    }
-    var bReset = icoBtn('reset', '重置视角');
-    bReset.onclick = function () { atlas.reset(); M.toast('视角与固定节点已重置'); };
-    var bRand = icoBtn('dice', '随机重排');
-    bRand.onclick = function () { atlas.randomize(); Audio.sweep(); M.toast('已重新撒点，力学会自行收敛'); };
-    var bPng = icoBtn('image', '导出星图 PNG', true);
-    bPng.onclick = function () {
-      if (M.state.view !== 'atlas') { M.setView('atlas'); }
-      setTimeout(function () { download('思维宫殿-星图.png', atlas.exportPNG()); M.toast('已导出当前星图状态'); }, 120);
-    };
-    var bJson = icoBtn('braces', '导出图谱 JSON');
-    bJson.onclick = function () {
-      var data = {
-        meta: { title: '编程思维宫殿', generated: new Date().toISOString(), stats: M.STATS },
-        layers: M.LAYERS, threads: M.THREADS, dims: M.DIMS, binds: M.BINDS, axes: M.AXES,
-        nodes: M.NODES.map(function (n) {
-          return { id: n.id, name: n.n, en: n.e, layer: n.layer.code, domain: n.d, dim: n.dim, threads: n.t, binding: n.b, indirection: n.x, ownership: n.o, problem: n.p, idea: n.i, mechanism: n.m, runtime: n.r || null, cost: n.c, boundary: n.bd, uses: n.u, depends: n.dep, confuses: n.cf, combines: n.co, code: n.code || null };
-        }),
-        edges: M.EDGES.map(function (e) { return { source: e.s.id, target: e.t.id, kind: e.kind }; })
-      };
-      downloadText('思维宫殿-知识图谱.json', JSON.stringify(data, null, 2), 'application/json');
-      M.toast('已导出 ' + M.STATS.nodes + ' 概念 / ' + M.STATS.edges + ' 关系');
-    };
-    var bMd = icoBtn('fileText', '导出全部卡片 Markdown');
-    bMd.onclick = function () {
-      var out = '# 编程思维宫殿 · 知识卡片全集\n\n> ' + M.STATS.nodes + ' 张卡片 · ' + M.STATS.edges + ' 条关系 · 导出于 ' + new Date().toISOString().slice(0, 10) + '\n\n';
-      M.LAYERS.forEach(function (L) {
-        out += '\n---\n\n## ' + L.code + ' · ' + L.n + '\n\n> ' + L.q + '\n\n';
-        M.NODES.filter(function (n) { return n.L === L.id; }).forEach(function (n) {
-          out += '### ' + n.n + '（' + n.e + '）\n\n' +
-            '- **坐标**：' + L.code + ' / ' + n.d + ' / ' + M.DIMS.filter(function (d) { return d.id === n.dim; })[0].n + '维度\n' +
-            '- **元轴**：绑定 ' + bindName(n.b).n + ' · 间接 ' + n.x + ' 层 · ' + n.o + '\n' +
-            '- **问题**：' + n.p + '\n- **思想**：' + n.i + '\n- **实现**：' + n.m + '\n' +
-            (n.r ? '- **运行时**：' + n.r + '\n' : '') +
-            '- **依赖**：' + (n.dep.map(function (i) { return M.byId[i].n; }).join('、') || '—') + '\n' +
-            '- **易混**：' + (n.cf.map(function (i) { return M.byId[i].n; }).join('、') || '—') + '\n' +
-            '- **可组合**：' + (n.co.map(function (i) { return M.byId[i].n; }).join('、') || '—') + '\n' +
-            '- **代价**：' + n.c + '\n- **边界**：' + n.bd + '\n' +
-            (n.code ? '\n```cpp\n' + n.code + '\n```\n' : '') + '\n';
-        });
-      });
-      downloadText('思维宫殿-卡片全集.md', out, 'text/markdown;charset=utf-8');
-      M.toast('已导出全部卡片');
-    };
-    row.appendChild(bReset); row.appendChild(bRand); row.appendChild(bPng); row.appendChild(bJson); row.appendChild(bMd);
-    g6.appendChild(row);
-    rail_.appendChild(g6);
-    rail_.appendChild(advanced('scene', function (b) { drain(advBox, b); }));
-
-    buildStylePanel(pStyle);
     buildRailOpen();
   }
 
@@ -437,21 +338,11 @@
     styleRefs[k] = { r: r, show: show, c: c };
     return r;
   }
-  function buildStylePanel(p) {
-    var advBox = el('div', '');
-    var s1 = el('div', 'grp', grpHead('01', 'style', '美术方向'));
-    var c1 = el('div', 'ctl');
-    c1.innerHTML = '<div class="lbl"><b>预设配方</b><span class="val">PRESET</span></div>';
-    var sel = el('select', '');
-    M.THEMES.forEach(function (t) { var o = el('option', '', t.n + ' · ' + t.e); o.value = t.id; sel.appendChild(o); });
-    var oc = el('option', '', '自定义 · 你的配方'); oc.value = 'custom'; sel.appendChild(oc);
-    sel.value = M.styleId;
-    sel.onchange = function () { if (sel.value !== 'custom') { M.setTheme(sel.value); Audio.sweep(); } };
-    c1.appendChild(sel); s1.appendChild(c1); styleRefs.sel = sel;
-    var note = el('div', 'railnote'); s1.appendChild(note); styleRefs.note = note;
-    p.appendChild(s1);
-
-    var s2 = el('div', 'grp', grpHead('02', 'droplet', '单点强调'));
+  /* ── 风格实验室精调面板：每个美术参数都能单独拧，由风格页挂载 ── */
+  M.mountStyleLab = function (box) {
+    if (!box || styleRefs.labMounted) return;
+    box.innerHTML = '';
+    var s2 = el('div', 'grp', grpHead('A', 'droplet', '单点强调'));
     [['acc', '强调色 · 可交互 / 当前'], ['acc2', '次强调 · 数据对照']].forEach(function (o) {
       var c = el('div', 'ctl');
       c.innerHTML = '<div class="lbl"><b>' + o[1] + '</b><span class="val"></span></div>';
@@ -469,20 +360,20 @@
     sw.style.gridTemplateColumns = 'repeat(6,1fr)';
     [['#FFC24B', '琥珀'], ['#FF3B30', '正红'], ['#00FF9C', '酸绿'], ['#2FB6FF', '电蓝'], ['#FF4D8D', '品红'], ['#D9A441', '哑金']].forEach(function (h) {
       var b = el('button', 'btn', '');
-      b.title = '强调色 ' + h[1];
+      b.title = '强调色 ' + h[1]; b.setAttribute('aria-label', b.title);
       b.style.cssText = 'padding:0;height:24px;background:' + h[0] + ';border-color:transparent';
       b.onclick = function () { M.styleId = 'custom'; M.setKnob('acc', h[0]); M.toast('强调色 → ' + h[1]); };
       sw.appendChild(b);
     });
     s2.appendChild(sw);
-    p.appendChild(s2);
+    box.appendChild(s2);
 
-    var s3 = el('div', 'grp', grpHead('03', 'type', '排版与节奏'));
+    var s3 = el('div', 'grp', grpHead('B', 'type', '排版与节奏'));
     ['ui', 'dens', 'r'].forEach(function (k) { styleSlider(s3, k); });
-    p.appendChild(s3);
+    box.appendChild(s3);
 
     /* 界面元素：想看见什么、不想看见什么，全部在这里当场决定 */
-    var s5 = el('div', 'grp', grpHead('04', 'monitor', '界面元素'));
+    var s5 = el('div', 'grp', grpHead('C', 'monitor', '界面元素'));
     styleRefs.vis = {};
     styleRefs.vis.rail = uiToggle(s5, '控制台 · C', 'panel',
       function () { return M.ui.rail; }, function (v) { M.setUI('rail', v); });
@@ -499,55 +390,28 @@
       function () { return atlas.P.grid; },
       function (v) { atlas.P.grid = v; if (ctlRefs.grid) ctlRefs.grid.classList.toggle('on', v); });
     styleRefs.grid = tGrid;
-    p.appendChild(s5);
+    box.appendChild(s5);
 
-    var s4 = el('div', 'grp', grpHead('A1', 'panel', '界面细节'));
+    var s4 = el('div', 'grp', grpHead('D', 'panel', '界面细节'));
     ['hair', 'chrome'].forEach(function (k) { styleSlider(s4, k); });
-    advBox.appendChild(s4);
+    box.appendChild(s4);
 
-    var s4b = el('div', 'grp', grpHead('A2', 'sparkle', '材质与光'));
+    var s4b = el('div', 'grp', grpHead('E', 'sparkle', '材质与光'));
     ['grain', 'vig', 'glow', 'dust', 'dur'].forEach(function (k) { styleSlider(s4b, k); });
-    advBox.appendChild(s4b);
+    box.appendChild(s4b);
 
-    var s6 = el('div', 'grp', grpHead('05', 'zap', '动作'));
-    var r6 = el('div', 'btnrow icons');
-    var bReset = el('button', 'btn ico', M.icon('reset'));
-    bReset.title = '重置外观'; bReset.setAttribute('aria-label', '重置外观');
-    bReset.onclick = function () { M.setTheme('cinema'); M.toast('外观已回到「深空影院」'); };
-    var bRand = el('button', 'btn ico', M.icon('dice'));
-    bRand.title = '随机外观'; bRand.setAttribute('aria-label', '随机外观');
-    bRand.onclick = function () { var t = M.randomStyle(); Audio.sweep(); M.toast('随机配方 · 底子取自「' + t.n + '」'); };
-    var bExp = el('button', 'btn ico acc', M.icon('braces'));
-    bExp.title = '导出主题 JSON'; bExp.setAttribute('aria-label', '导出主题 JSON');
-    bExp.onclick = function () { M.exportTheme(); };
-    var bImp = el('button', 'btn ico', M.icon('upload'));
-    bImp.title = '导入主题'; bImp.setAttribute('aria-label', '导入主题');
-    var file = el('input', ''); file.type = 'file'; file.accept = '.json,application/json'; file.style.display = 'none';
-    file.onchange = function () {
-      var f = file.files && file.files[0]; if (!f) return;
-      var fr = new FileReader();
-      fr.onload = function () {
-        try {
-          var o = JSON.parse(String(fr.result));
-          var v = o && o.v ? o.v : o;
-          if (!v || !v.field || !v.ink || !v.acc) throw new Error('bad');
-          M.style = Object.assign({}, M.THEMES[0].v, v);
-          M.styleId = o && o.id && o.id !== 'custom' ? o.id : 'custom';
-          M.applyStyle(); M.syncStyleUI();
-          M.toast('已导入主题「' + (o.name || f.name) + '」');
-        } catch (err) { M.toast('这个文件不是有效的主题 JSON'); }
-        file.value = '';
-      };
-      fr.readAsText(f);
-    };
-    bImp.onclick = function () { file.click(); };
-    var bLab = el('button', 'btn wide', M.il('flask', '打开风格实验室 · 范式图与术语表'));
-    bLab.onclick = function () { M.setView('style'); };
-    r6.appendChild(bReset); r6.appendChild(bRand); r6.appendChild(bExp); r6.appendChild(bImp);
-    s6.appendChild(r6); s6.appendChild(bLab); s6.appendChild(file);
-    p.appendChild(s6);
-    p.appendChild(advanced('style', function (b) { drain(advBox, b); }));
-  }
+    styleRefs.labMounted = true;
+    M.syncStyleUI();
+  };
+
+  M.importThemeData = function (o, label) {
+    var v = o && o.v ? o.v : o;
+    if (!v || !v.field || !v.ink || !v.acc) throw new Error('bad');
+    M.style = Object.assign({}, M.THEMES[0].v, v);
+    M.styleId = o && o.id && o.id !== 'custom' ? o.id : 'custom';
+    M.applyStyle(); M.syncStyleUI();
+    M.toast('已导入主题「' + (label || '自定义配方') + '」');
+  };
 
   M.exportTheme = function () {
     var th = M.THEMES.filter(function (x) { return x.id === M.styleId; })[0];
@@ -559,44 +423,44 @@
   M.audioSweep = function () { Audio.sweep(); };
 
   M.syncStyleUI = function () {
-    if (!styleRefs.sel) return;
-    styleRefs.sel.value = M.styleId;
-    var th = M.THEMES.filter(function (x) { return x.id === M.styleId; })[0];
-    styleRefs.note.innerHTML = th
-      ? '<b>' + esc(th.n) + '</b> · ' + esc(th.d)
-      : '<b>自定义</b> · 你拧出来的配方。导出 JSON 就能保存或分享。';
-    M.KNOBS.forEach(function (k) {
-      var o = styleRefs[k.k]; if (!o) return;
-      o.r.value = M.style[k.k]; o.show();
-    });
-    ['acc', 'acc2'].forEach(function (k) {
-      var o = styleRefs[k]; if (!o) return;
-      o.r.value = M.style[k]; o.show();
-    });
-    if (styleRefs.grid) styleRefs.grid.classList.toggle('on', atlas.P.grid);
-    if (styleRefs.snd) styleRefs.snd.classList.toggle('on', M.state.sound);
-    if (styleRefs.imm) styleRefs.imm.classList.toggle('on', document.body.classList.contains('immersive'));
     M.applyUI();
+    if (styleRefs.note) {
+      var th = M.THEMES.filter(function (x) { return x.id === M.styleId; })[0];
+      styleRefs.note.innerHTML = th
+        ? '<b>' + esc(th.n) + '</b> · ' + esc(th.d)
+        : '<b>自定义配方</b> · 你在下面自己拧出来的。导出 JSON 就能保存或分享。';
+    }
+    if (styleRefs.labMounted) {
+      M.KNOBS.forEach(function (k) {
+        var o = styleRefs[k.k]; if (!o) return;
+        o.r.value = M.style[k.k]; o.show();
+      });
+      ['acc', 'acc2'].forEach(function (k) {
+        var o = styleRefs[k]; if (!o) return;
+        o.r.value = M.style[k]; o.show();
+      });
+      if (styleRefs.grid) styleRefs.grid.classList.toggle('on', atlas.P.grid);
+      if (styleRefs.snd) styleRefs.snd.classList.toggle('on', M.state.sound);
+      if (styleRefs.imm) styleRefs.imm.classList.toggle('on', document.body.classList.contains('immersive'));
+    }
     if (M.syncPresets) M.syncPresets();
     if (M.syncRecipe) M.syncRecipe();
   };
 
-  M.railTab = function (i) {
-    if (!M.ui.rail) M.setUI('rail', true);
-    if (styleRefs.tabs) styleRefs.tabs.querySelectorAll('button')[i].click();
-  };
-
+  /* 从术语表跳到对应旋钮：先切到风格页，再把那一项滚到视野中央并高亮 */
   M.focusKnob = function (k) {
-    M.railTab(1);
+    if (M.state.view !== 'style') M.setView('style');
     var o = styleRefs[k];
-    if (!o) { M.toast('这一项由预设整体决定，换个美术方向试试'); return; }
-    openAdvOf(o.c);
-    o.c.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    o.c.style.transition = 'background .3s';
-    o.c.style.background = 'var(--acc-soft)';
-    setTimeout(function () { o.c.style.background = ''; }, 1100);
-    if (o.r.type === 'range') o.r.focus();
-    M.toast('右侧已定位到这一项，拖动即刻生效');
+    if (!o) { M.toast('这一项由整体配方决定，换个美术方向试试'); return; }
+    var nm = (M.KNOBS.filter(function (x) { return x.k === k; })[0] || { n: k === 'acc2' ? '次强调色' : '强调色' }).n;
+    setTimeout(function () {
+      o.c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      o.c.style.transition = 'background .3s';
+      o.c.style.background = 'var(--acc-soft)';
+      setTimeout(function () { o.c.style.background = ''; }, 1300);
+      if (o.r && o.r.focus) { try { o.r.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ } }
+    }, 90);
+    M.toast('已定位到「' + nm + '」，拖动即刻生效');
   };
   /* ── 沉浸模式：界面退场，只留内容 ── */
   var dockT = 0, dock = null, immHint = null;
@@ -611,7 +475,7 @@
       dock.appendChild(s);
       return s;
     }
-    var vs = sel('视图', [['atlas', '星图'], ['strata', '层析'], ['cards', '卡片'], ['matrix', '矩阵'], ['classify', '归档器'], ['trace', '穿透'], ['style', '风格']],
+    var vs = sel('视图', [['atlas', '星图'], ['strata', '层析'], ['cards', '卡片'], ['matrix', '矩阵'], ['classify', '归档器'], ['trace', '链路'], ['style', '风格']],
       function () { return M.state.view; }, function (v) { M.setView(v); wake(); });
     dock.appendChild(el('span', 'sep'));
     var ls = sel('布局', [['nebula', '星云'], ['strata', '层序'], ['orbit', '星环'], ['thread', '主线']],
@@ -674,15 +538,56 @@
     setTimeout(function () { atlas.resize(); if (M.state.view === 'atlas') atlas.fit(); }, 480);
   };
 
+  /* ── 星图选项：布局 / 着色 / 关系边（统一在星图浮层里操作） ── */
+  var LAYOUTS = [
+    ['nebula', '星云', '所有概念按层级分成扇区自由漂浮；关联越多的概念飘得越靠外'],
+    ['strata', '层序', '一层一条横带，从上到下按 L0 → L10 排好，适合逐层阅读'],
+    ['orbit', '星环', '十一层同心圆，越靠外越接近机器与学习'],
+    ['thread', '主线', '按七条横向主线聚成七团，看哪些概念被同一条线串起来']
+  ];
+  var COLORS = [
+    ['layer', '按层级 · 抽象程度'],
+    ['dim', '按维度 · 谁的问题'],
+    ['bind', '按绑定时机 · 何时决定'],
+    ['ind', '按间接层数 · 隔了几层'],
+    ['thread', '按主线 · 贯穿主题']
+  ];
+  var EDGES = [
+    ['dep', '依赖', '依赖：A 用到 B，或 A 建立在 B 之上（' + '%N%' + '）'],
+    ['co', '可组合', '可组合：A 常和 B 搭配使用，放在一起效果更好（' + '%N%' + '）'],
+    ['cf', '易混淆', '易混淆：名字或表面很像，底层机制其实不同（' + '%N%' + '）']
+  ];
+  function edgeDesc(k) {
+    var e = EDGES.filter(function (x) { return x[0] === k; })[0];
+    var n = k === 'dep' ? M.STATS.dep : k === 'co' ? M.STATS.co : M.STATS.cf;
+    return e[2].replace('%N%', '共 ' + n + ' 条');
+  }
+  function edgeKind() { return atlas.P.showCf ? 'cf' : atlas.P.showCo ? 'co' : 'dep'; }
+  function setLayout(v) {
+    atlas.P.layout = v;
+    if (v === 'strata') atlas.rot = 0;
+    atlas._autoFit = 2.4;
+    M.syncControls(); Audio.sweep();
+  }
+  function setColorBy(v) { atlas.P.colorBy = v; M.syncControls(); Audio.blip(4, false); }
+  /* 关系边三选一：同一时刻只显示一种边，避免三种线叠在一起看不清 */
+  function setEdgeKind(k) {
+    atlas.P.showDep = (k === 'dep'); atlas.P.showCo = (k === 'co'); atlas.P.showCf = (k === 'cf');
+    M.syncControls(); Audio.blip(4, false);
+  }
+
   M.syncControls = function () {
-    if (!ctlRefs.seg) return;
-    var names = ['nebula', 'strata', 'orbit', 'thread'];
-    ctlRefs.seg.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', names[i] === atlas.P.layout); });
-    ctlRefs.color.value = atlas.P.colorBy;
+    if (ctlRefs.layoutSeg) {
+      ctlRefs.layoutSeg.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', LAYOUTS[i][0] === atlas.P.layout); });
+      ctlRefs.colorSel.value = atlas.P.colorBy;
+      var ek = edgeKind();
+      ctlRefs.edgeSeg.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', EDGES[i][0] === ek); });
+      ctlRefs.edgeNote.textContent = edgeDesc(ek);
+    }
     ['repulsion', 'linkDist', 'speed', 'nodeScale', 'glow', 'depth', 'dust', 'edgeAlpha', 'curve', 'labels'].forEach(function (k) {
       if (ctlRefs[k]) { ctlRefs[k].value = atlas.P[k]; ctlRefs[k].dispatchEvent(new Event('input')); }
     });
-    ['showDep', 'showCo', 'showCf', 'grid', 'drift', 'focus'].forEach(function (k) {
+    ['grid', 'drift', 'focus'].forEach(function (k) {
       if (ctlRefs[k]) ctlRefs[k].classList.toggle('on', atlas.P[k]);
     });
     if (styleRefs.grid) styleRefs.grid.classList.toggle('on', atlas.P.grid);
@@ -690,7 +595,7 @@
     updateLens();
   };
 
-  /* ── 星图浮层：默认只留一个图标按钮，展开才看图例、透镜、统计与操作提示 ── */
+  /* ── 星图浮层：默认只留一个图标按钮，点开才是布局、着色、关系边、图例与筛选 ── */
   var hudOpen = false, hudBtn = null, hudPop = null;
   function setHubOpen(on) {
     hudOpen = !!on;
@@ -699,7 +604,6 @@
       hudBtn.classList.toggle('on', hudOpen);
       hudBtn.setAttribute('aria-expanded', hudOpen ? 'true' : 'false');
     }
-    if (!on) Audio.blip(2, false);
   }
   /* 有筛选条件时在图标上亮一个小圆点，不展开也能察觉 */
   function markFilter() {
@@ -713,15 +617,18 @@
     hudPop = document.getElementById('hudpop');
     hudPop.innerHTML =
       '<div class="hud-head">' +
-        '<span class="hud-title">' + M.icon('filter') + '<span>图例与筛选</span></span>' +
+        '<span class="hud-title">' + M.icon('filter') + '<span>星图设置</span></span>' +
         '<div class="hud-tools">' +
-          '<button class="chip sm" id="legAll">' + M.il('check', '全选') + '</button>' +
-          '<button class="chip sm" id="legNone">' + M.il('ban', '全不选') + '</button>' +
+          '<button class="chip sm" id="legAll" title="选中全部层级与主线">' + M.il('check', '全选') + '</button>' +
+          '<button class="chip sm" id="legNone" title="清空全部筛选">' + M.il('ban', '全不选') + '</button>' +
           '<button class="hud-x" id="hudx" title="收起" aria-label="收起">' + M.icon('x') + '</button>' +
         '</div>' +
       '</div>' +
-      '<div class="lens-wrap" id="hud-lens"><div class="lens" id="lens"></div></div>' +
-      '<div class="hud-sec"><div class="hud-lb">层级 · LAYER</div><div class="legend" id="legend"></div></div>' +
+      '<div class="hud-sec"><div class="hud-lb">布局 · LAYOUT</div><div class="seg hud" id="hud-layout"></div></div>' +
+      '<div class="hud-sec"><div class="hud-lb">着色依据 · COLOR</div><select id="hud-color" aria-label="着色依据"></select>' +
+        '<div class="lens-wrap" id="hud-lens"><div class="lens" id="lens"></div></div></div>' +
+      '<div class="hud-sec"><div class="hud-lb">关系边 · EDGES<span class="hud-tip">三选一，只显示一种免得线太乱</span></div><div class="seg hud" id="hud-edge"></div><div class="hud-note" id="edge-note"></div></div>' +
+      '<div class="hud-sec"><div class="hud-lb">层级 · LAYER<span class="hud-tip">点一下隐藏这一层</span></div><div class="legend" id="legend"></div></div>' +
       '<div class="hud-sec"><div class="hud-lb">主线 · THREAD</div><div class="legend" id="legend-t"></div></div>' +
       '<div class="hud-foot">' +
         '<div class="statline" id="stats"></div>' +
@@ -729,8 +636,33 @@
         '<div class="hint hud-hint-t"><b>单指</b> 平移 · <b>双指</b> 缩放 · <b>轻点</b> 卡片</div>' +
       '</div>';
     hudBtn.innerHTML = M.icon('filter');
+    hudBtn.title = '星图设置：布局、着色、关系边、图例筛选';
+    hudBtn.setAttribute('aria-label', hudBtn.title);
     hudBtn.onclick = function () { setHubOpen(!hudOpen); Audio.blip(hudOpen ? 5 : 2, false); };
     document.getElementById('hudx').onclick = function () { setHubOpen(false); };
+
+    var seg = document.getElementById('hud-layout');
+    LAYOUTS.forEach(function (o, i) {
+      var b = el('button', '', o[1]); b.title = o[2];
+      b.onclick = function () { setLayout(o[0]); };
+      seg.appendChild(b);
+    });
+    ctlRefs.layoutSeg = seg;
+
+    var cs = document.getElementById('hud-color');
+    COLORS.forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; cs.appendChild(op); });
+    cs.onchange = function () { setColorBy(cs.value); };
+    ctlRefs.colorSel = cs;
+
+    var eseg = document.getElementById('hud-edge');
+    EDGES.forEach(function (o) {
+      var b = el('button', '', o[1]); b.title = edgeDesc(o[0]);
+      b.onclick = function () { setEdgeKind(o[0]); };
+      eseg.appendChild(b);
+    });
+    ctlRefs.edgeSeg = eseg;
+    ctlRefs.edgeNote = document.getElementById('edge-note');
+
     document.getElementById('legAll').onclick = function () {
       M.LAYERS.forEach(function (L) { atlas.filterLayers[L.id] = true; });
       M.THREADS.forEach(function (T) { atlas.filterThreads[T.id] = true; });
@@ -751,11 +683,11 @@
     if (!box) return;
     var P = atlas.P;
     var map = {
-      layer: { k: 'COLOR · 层级', t: '暖色是人的意图，冷色是机器的执行', d: '从 L0 的琥珀到 L8 的青绿，色温本身就是抽象梯度。L10 的红色标记第五个维度：学习。' },
-      dim: { k: 'COLOR · 维度', t: '四个观察方向，加上学习这一维', d: '人的思维 / 程序构造 / 机器执行 / 人的协作 / 学习搜索。同一个概念在不同维度下会被问不同的问题。' },
-      bind: { k: 'AXIS A · 绑定时机', t: '灵活性来自推迟决定，性能来自提前决定', d: '白=写码时，琥珀=编译期，橙=链接期，玫红=加载期，蓝=运行期，红=训练期。CRTP 与虚函数是同一需求的两个取值。' },
-      ind: { k: 'AXIS B · 间接层', t: '所有问题都能加一层间接解决——除了层太多', d: '白=0 层，琥珀=1 层，玫红=2 层，红=3+ 层。红环标记高间接节点：它们是灵活性与性能代价的集中地。' },
-      thread: { k: 'COLOR · 横向主线', t: '七条贯穿十一层的主线', d: '按概念的第一主线着色。性能与优化横跨全部层；不确定性与泛化只落在 L0 / L9 / L10。' }
+      layer: { k: '按层级着色', t: '离人越近越暖，离机器越冷', d: 'L0–L2 偏暖（琥珀 → 玫红）：想问题、做设计；L3–L5 紫到蓝：写程序、用语言；L6–L8 青绿色：编译、运行、硬件；L9 黄绿：团队协作；L10 红色：机器学习。色温本身就是从抽象到具体的台阶。' },
+      dim: { k: '按维度着色', t: '看这个问题主要是“谁”在问', d: '人的思维（琥珀）：我要解决什么问题；程序构造（紫）：用什么机制把想法搭出来；机器执行（青）：代码怎么在 CPU 上跑起来；人的协作（绿）：团队怎么长期维护；学习搜索（红）：让机器从数据里学规律。' },
+      bind: { k: '按绑定时机着色', t: '“用哪个实现”这个决定，是什么时候拍板的？', d: '越早决定越快、越死板；越晚决定越灵活、越贵。白 = 写码时直接写死；琥珀 = 编译期（如模板）；橙 = 链接期；玫红 = 启动加载期；蓝 = 运行期（如虚函数）；红 = 训练期（由数据训练出来）。' },
+      ind: { k: '按间接层数着色', t: '调用的人和真正干活的人之间，隔了几层？', d: '白 = 0 层，直接调用；琥珀 = 1 层，指针、虚表、PImpl；玫红 = 2 层，类型擦除包装、委托链、垃圾回收句柄；红 = 3 层以上，反射、远程调用（RPC）、解释器。每多一层，多一次跳转，也多一次替换的机会。' },
+      thread: { k: '按主线着色', t: '七条主线：同一个主题在十一层里反复出现', d: '按概念最主要的那条主线着色。性能与优化贯穿所有层；不确定性与泛化只出现在 L0、L9、L10（比如复杂度、可观测性、评测）；类型与抽象、内存与生命周期在 L0–L2 还只是设计话题，到 L3 才真正动手。' }
     };
     var m = map[P.colorBy];
     var keys = {
@@ -833,14 +765,11 @@
     atlas.visible = (v === 'atlas');
     if (v === 'atlas') { atlas.resize(); atlas.start(); }
     else if (hudOpen) setHubOpen(false);
-    if (v === 'style') {
-      if (window.innerWidth > 900) M.railTab(1);
-      else if (styleRefs.tabs) styleRefs.tabs.querySelectorAll('button')[1].click();
-    }
+    if (v === 'style') { /* 风格页自带全部外观旋钮 */ }
     Audio.sweep();
     M.syncDock();
     var hint = document.getElementById('railhint');
-    if (hint) hint.style.display = v === 'atlas' ? 'none' : 'block';
+    if (hint) hint.style.display = v === 'atlas' ? 'none' : 'flex';
   };
 
   /* ── 搜索 ── */
@@ -928,15 +857,10 @@
     atlas.onDown = function () { Audio.resume(); };
     atlas.onPin = function (id) { M.toast('已固定「' + M.byId[id].n + '」· 双击空白可解除全部固定'); };
 
-    buildRail(); buildHud(); buildLegend(); buildSearch(); buildDock(); updateLens(); M.syncStyleUI();
+    buildRail(); buildHud(); buildLegend(); buildSearch(); buildDock(); M.syncControls(); M.syncStyleUI();
     loadUI(); M.applyUI();
     document.getElementById('stats').innerHTML =
       '<em>' + M.STATS.nodes + '</em> 概念 · <em>' + M.STATS.edges + '</em> 关系 · <em>' + M.STATS.full + '</em> 深卡';
-
-    var hint = el('div', ''); hint.id = 'railhint';
-    hint.style.cssText = 'display:none;grid-column:1/-1;font-size:calc(11px*var(--ui));color:var(--warn);border-left:2px solid var(--warn);padding:6px 0 6px 10px;margin-bottom:12px;line-height:1.6';
-    hint.innerHTML = M.icon('info') + '星图参数只作用于星图。<button class="btn" style="margin-top:6px;width:100%" onclick="MP.setView(\'atlas\')">回到星图查看效果</button>';
-    styleRefs.pAtlas.prepend(hint);
 
     var TABIC = { atlas: 'atlas', strata: 'strata', cards: 'cards', matrix: 'matrix', classify: 'classify', trace: 'trace', style: 'style' };
     document.querySelectorAll('.tab').forEach(function (t) {
@@ -946,7 +870,6 @@
     document.querySelector('.search .ico').innerHTML = M.icon('search');
     document.getElementById('qclr').innerHTML = M.icon('x');
     document.getElementById('imm').innerHTML = M.icon('expand');
-    document.getElementById('help').innerHTML = M.icon('book');
     var rt = document.getElementById('railtoggle');
     rt.innerHTML = M.icon('panel');
     rt.onclick = function () { M.setUI('rail', !M.ui.rail); };
@@ -970,11 +893,6 @@
     document.getElementById('imm').onclick = function () { M.setImmersive(!document.body.classList.contains('immersive')); };
     document.addEventListener('pointermove', wake);
     document.addEventListener('wheel', wake, { passive: true });
-
-    document.getElementById('help').onclick = function () {
-      M.setView('strata');
-      M.toast('总纲在「层析」页顶部：四个维度、三条元轴、十一层坐标');
-    };
 
     var rz;
     window.addEventListener('resize', function () {

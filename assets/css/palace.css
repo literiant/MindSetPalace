@@ -374,7 +374,14 @@ select option { background: var(--overlay); color: var(--ink); }
 .hud-x .ic { width: 13px; height: 13px; }
 .lens-wrap { margin-bottom: 12px; }
 .hud-sec { margin-top: 11px; }
-.hud-lb { font-family: var(--mono); font-size: calc(8.5px * var(--ui)); letter-spacing: .24em; color: var(--ink3); margin-bottom: 6px; }
+.hud-lb { display: flex; align-items: baseline; gap: 8px; font-family: var(--mono); font-size: calc(8.5px * var(--ui)); letter-spacing: .24em; color: var(--ink3); margin-bottom: 6px; }
+.hud-tip { font-family: var(--sans); font-size: calc(10px * var(--ui)); letter-spacing: 0; color: var(--ink4); }
+.seg.hud { border-bottom: 1px solid var(--hair); margin-top: 2px; }
+.seg.hud button { padding: 6px 2px; font-size: calc(11px * var(--ui)); }
+#hud-color { margin-bottom: 0; }
+.hud-note { font-size: calc(10.5px * var(--ui)); color: var(--ink3); line-height: 1.65; margin-top: 6px; }
+.hud-pop .lens-wrap { margin: 10px 0 0; }
+.hud-pop { width: min(400px, calc(100% - 44px)); }
 .hud-foot { margin-top: 13px; padding-top: 10px; border-top: 1px solid var(--hair); display: flex; flex-direction: column; gap: 3px; }
 .hud-hint-t { display: none; }
 
@@ -480,6 +487,14 @@ pre.code::-webkit-scrollbar-thumb { background: var(--hair3); }
 .sect-k .no { color: var(--acc); }
 .sect-k::after { content: ''; flex: 1; height: 1px; background: var(--hair); }
 .panel { border: 1px solid var(--hair); border-radius: var(--r2); padding: calc(20px * var(--dens)) calc(22px * var(--dens)); background: none; }
+.style-lab { padding-bottom: calc(10px * var(--dens)); }
+.style-lab .grp { padding: calc(18px * var(--dens)) 0 calc(6px * var(--dens)); }
+.style-lab .grp:first-child { padding-top: 0; }
+.railhint { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; font-size: calc(11px * var(--ui)); color: var(--ink2); line-height: 1.65; border-left: 2px solid var(--acc-line); padding: 5px 0 5px 11px; margin-bottom: calc(14px * var(--dens)); }
+.railhint > .ic { width: 13px; height: 13px; color: var(--acc); flex: none; margin-top: 3px; }
+.railhint > span { flex: 1; min-width: 0; }
+.railhint b { color: var(--ink); font-weight: 600; }
+.railhint .btn { width: 100%; margin-top: 3px; }
 
 /* ── 层析 ── */
 .strata { display: flex; flex-direction: column; }
@@ -553,7 +568,7 @@ table.matrix th { font-family: var(--mono); font-size: calc(9.5px * var(--ui)); 
 table.matrix th.rowh { text-align: left; width: 148px; }
 table.matrix th.rowh .lc { color: var(--mh); font-weight: 700; font-size: calc(11px * var(--ui)); letter-spacing: .12em; }
 table.matrix th.rowh .nm { font-family: var(--sans); font-size: calc(11px * var(--ui)); color: var(--ink2); display: block; letter-spacing: 0; margin-top: 2px; }
-table.matrix th.colh { writing-mode: vertical-rl; transform: rotate(180deg); height: 116px; white-space: nowrap; }
+table.matrix th.colh { writing-mode: horizontal-tb; transform: none; height: auto; white-space: normal; text-align: left; line-height: 1.5; padding: 7px 6px 10px 2px; vertical-align: bottom; }
 td.cell {
   border-radius: var(--r); text-align: center; cursor: pointer; position: relative; height: 42px;
   border: 1px solid var(--hair); transition: border-color var(--t1), transform var(--t1);
@@ -619,6 +634,9 @@ table.matrix th:first-child { position: sticky; left: 0; z-index: 1; }
 
 /* ── 穿透 ── */
 .trace-grid { display: grid; grid-template-columns: 220px 1fr; gap: calc(36px * var(--dens)); align-items: start; }
+.case-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: calc(14px * var(--dens)); }
+.case-tabs .chip { padding: 6px 13px; font-size: calc(11.5px * var(--ui)); }
+.case-brief { font-size: calc(13px * var(--ui)); color: var(--ink2); line-height: 1.82; max-width: 78ch; margin-bottom: calc(14px * var(--dens)); }
 .trace-rail { position: sticky; top: 0; display: flex; flex-direction: column; }
 .tr-step {
   appearance: none; border: 0; border-left: 1px solid var(--hair); background: none; text-align: left; cursor: pointer;
@@ -854,6 +872,7 @@ body.no-hud .hud-pop { display: none; }
   .rail-head { grid-column: 1 / -1; position: static; margin: 0 0 12px; padding: 0; }
   body.rail-closed .rail { max-height: 0; border-top-width: 0; }
   body.rail-closed .rail-open { display: none; }
+  .railhint { grid-column: 1 / -1; }
   .adv { grid-column: 1 / -1; }
   .adv.open .adv-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
   .rail-panel.on { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }

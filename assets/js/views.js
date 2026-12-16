@@ -16,7 +16,7 @@
     var page = el('div', 'page');
     var head = el('div', 'page-head',
       '<div class="k">Strata · 总纲与层析</div><h1>四个维度，<em>三条元轴</em>，十一层坐标</h1>' +
-      '<p>十一层不是课程表，是坐标系。真正承重的是四个观察维度与三条元轴——它们解释了绝大多数「高级技术」为什么存在。先读总纲，再逐层展开。</p>');
+      '<p>十一层不是课程表，而是一张坐标系：从 L0（怎么想问题）一路排到 L10（让机器从数据里学）。先读上面十张总纲卡片和三条元轴——它们用大白话讲清这些技术为什么存在；再往下逐层看，每一层都在回答什么问题。</p>');
     page.appendChild(head);
 
     var creed = el('div', 'creed');
@@ -252,10 +252,10 @@
     legend.style.marginTop = '16px';
     legend.innerHTML = '<div style="font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--acc)">READING · 怎么读这张表</div>' +
       '<div style="font-size:12.8px;color:var(--ink2);line-height:1.8;margin-top:8px">' +
-      '· <b style="color:var(--ink)">性能与优化</b> 横跨全部十一层——它不是某一层的话题，这正是它必须成为横向主线的原因。<br>' +
-      '· <b style="color:var(--ink)">不确定性与泛化</b> 只落在 L0 / L9 / L10：前六条主线假设正确性可判定，这一条处理正确性只能被统计估计的情形。<br>' +
-      '· <b style="color:var(--ink)">内存与生命周期</b> 在 L3–L8 密集、在 L0–L2 缺席：设计层谈所有权，实现层付账单。<br>' +
-      '· 空格不是体系漏洞。强行把每条主线塞进每一层，才是分类失败。</div>';
+      '· <b style="color:var(--ink)">性能与优化</b> 横跨全部十一层：不管在哪一层，都会问“能不能更快、更省”。<br>' +
+      '· <b style="color:var(--ink)">不确定性与泛化</b> 只出现在 L0 / L9 / L10：前六条主线大多假设“对错能说清”，这一条处理“只能靠数据估计”的情况。<br>' +
+      '· <b style="color:var(--ink)">内存与生命周期</b> 在 L3–L8 很密集，L0–L2 却几乎空白：设计阶段只谈“谁拥有它”，到实现和运行阶段才真正为它付账单。<br>' +
+      '· 空白格不是漏洞：有些主题在某一层本来就不展开，硬塞进去反而说明分类没想清楚。</div>';
     page.appendChild(legend);
     root.appendChild(page);
   }
@@ -457,74 +457,87 @@
     render();
   }
 
-  /* ── 穿透 ── */
+  /* ── 链路：拿一段真实代码，看它在各层里发生了什么 ── */
   function trace(root) {
     root.innerHTML = '';
     var page = el('div', 'page');
     page.appendChild(el('div', 'page-head',
-      '<div class="k">Trace · 案例穿透</div><h1>一个工程问题，<em>穿过整座宫殿</em></h1>' +
-      '<p>' + esc(M.TRACE.brief) + '</p>'));
-    var pre = el('pre', 'code'); pre.textContent = M.TRACE.code; pre.style.marginBottom = '20px';
+      '<div class="k">Trace · 跨层链路</div><h1>一段代码，在不同层里<em>发生了什么</em></h1>' +
+      '<p>同一件事，换一层来看就换一种解释。挑一个案例，按左侧（手机上是上方）的层级一站站读下去；不用每层都读完——这里只列出真正发生事情的层，最后一站会告诉你它在真实系统里的代价。</p>'));
+    var tabs = el('div', 'case-tabs');
+    page.appendChild(tabs);
+    var sub = el('p', 'case-brief');
+    page.appendChild(sub);
+    var pre = el('pre', 'code'); pre.style.marginBottom = '20px';
     page.appendChild(pre);
     var prog = el('div', 'tr-prog'); var pi = el('i'); prog.appendChild(pi); page.appendChild(prog);
     var grid = el('div', 'trace-grid');
     var rail = el('div', 'trace-rail scroll');
     var body = el('div', 'tr-body');
     grid.appendChild(rail); grid.appendChild(body); page.appendChild(grid); root.appendChild(page);
-    var cur = 0, timer = 0;
-    M.TRACE.steps.forEach(function (s, i) {
-      var L = M.LAYERS[s.L];
-      var b = el('button', 'tr-step', '<span class="n">' + L.code + '</span><span>' + esc(L.n) + '</span>');
-      b.style.setProperty('--th', L.hue);
-      b.onclick = function () { stop(); cur = i; paint(); };
-      rail.appendChild(b);
+
+    var cases = M.TRACE.cases, ci = 0, cur = 0;
+    cases.forEach(function (c, i) {
+      var b = el('button', 'chip' + (i === 0 ? ' on' : ''), esc(c.n));
+      b.title = c.brief;
+      b.onclick = function () { if (ci === i) return; ci = i; cur = 0; buildCase(); };
+      tabs.appendChild(b);
     });
+
+    function buildCase() {
+      var C = cases[ci];
+      tabs.querySelectorAll('.chip').forEach(function (b, i) { b.classList.toggle('on', i === ci); });
+      sub.textContent = C.brief;
+      pre.textContent = C.code;
+      rail.innerHTML = '';
+      C.steps.forEach(function (s, i) {
+        var L = M.LAYERS[s.L];
+        var b = el('button', 'tr-step', '<span class="n">' + L.code + '</span><span>' + esc(L.n) + '</span>');
+        b.style.setProperty('--th', L.hue);
+        b.onclick = function () { cur = i; paint(); };
+        rail.appendChild(b);
+      });
+      paint();
+    }
+
     function paint() {
-      var s = M.TRACE.steps[cur], L = M.LAYERS[s.L];
-      pi.style.width = ((cur + 1) / M.TRACE.steps.length * 100) + '%';
+      var C = cases[ci], s = C.steps[cur], L = M.LAYERS[s.L], n = C.steps.length;
+      pi.style.width = ((cur + 1) / n * 100) + '%';
       rail.querySelectorAll('.tr-step').forEach(function (b, i) { b.classList.toggle('on', i === cur); });
       body.style.setProperty('--th', L.hue);
-      body.innerHTML = '<div class="lay">' + L.code + ' · ' + esc(L.e) + '</div><h2>' + esc(L.n) + '</h2><div class="txt">' + esc(s.t) + '</div>';
+      body.innerHTML = '<div class="lay">' + L.code + ' · ' + esc(L.e) + ' · 第 ' + (cur + 1) + ' / ' + n + ' 站</div>' +
+        '<h2>' + esc(L.n) + '</h2><div class="txt">' + esc(s.t) + '</div>';
       if (s.code) { var p = el('pre', 'code'); p.textContent = s.code; body.appendChild(p); }
       var sec = el('div', 'sec'); sec.style.marginTop = '14px';
       sec.innerHTML = '<h4>本层涉及的概念 <span class="n">· 点开看完整卡片</span></h4>';
       var lk = el('div', 'links');
       s.nodes.forEach(function (id) {
-        var n = M.byId[id]; if (!n) return;
-        var b = el('button', 'lnk', '<span class="dot" style="background:' + n.hue + '"></span>' + esc(n.n));
+        var nd = M.byId[id]; if (!nd) return;
+        var b = el('button', 'lnk', '<span class="dot" style="background:' + nd.hue + '"></span>' + esc(nd.n));
         b.onclick = function () { M.openCard(id); };
         lk.appendChild(b);
       });
       sec.appendChild(lk); body.appendChild(sec);
       var nav = el('div', 'tr-nav');
-      var prev = el('button', 'btn', M.il('arrowLeft', '上一层')); prev.disabled = cur === 0;
+      var prev = el('button', 'btn', M.il('arrowLeft', '上一站')); prev.disabled = cur === 0;
       prev.style.opacity = cur === 0 ? .4 : 1;
-      prev.onclick = function () { stop(); if (cur > 0) { cur--; paint(); } };
-      var next = el('button', 'btn acc', cur === M.TRACE.steps.length - 1 ? M.il('rotate', '回到起点') : M.il('arrowRight', '下一层'));
-      next.onclick = function () { stop(); cur = (cur + 1) % M.TRACE.steps.length; paint(); };
-      var auto = el('button', 'btn', timer ? M.il('stop', '停止自动') : M.il('play', '自动穿透'));
-      auto.onclick = function () { if (timer) { stop(); paint(); } else play(); };
-      var atlas = el('button', 'btn', M.il('atlas', '在星图中看这一层'));
-      atlas.onclick = function () {
+      prev.onclick = function () { if (cur > 0) { cur--; paint(); } };
+      var next = el('button', 'btn acc', cur === n - 1 ? M.il('rotate', '回到第一站') : M.il('arrowRight', '下一站'));
+      next.onclick = function () { cur = (cur + 1) % n; paint(); };
+      var atlasBtn = el('button', 'btn', M.il('atlas', '在星图中看这一层'));
+      atlasBtn.onclick = function () {
         M.setView('atlas');
         M.atlas.P.layout = 'strata'; M.atlas.rot = 0; M.syncControls();
         M.LAYERS.forEach(function (l) { M.atlas.filterLayers[l.id] = (l.id === s.L); });
         M.THREADS.forEach(function (t) { M.atlas.filterThreads[t.id] = true; });
         M.atlas.applyFilter(); M.syncLegend();
         M.atlas._autoFit = 2.4;
-        M.toast('已切到层序布局并只显示 ' + L.code + '。点图例可恢复全部层。');
+        M.toast('已切到层序布局并只显示 ' + L.code + '；点星图左下角按钮可恢复全部层。');
       };
-      nav.appendChild(prev); nav.appendChild(next); nav.appendChild(auto); nav.appendChild(el('span', 'sp')); nav.appendChild(atlas);
+      nav.appendChild(prev); nav.appendChild(next); nav.appendChild(el('span', 'sp')); nav.appendChild(atlasBtn);
       body.appendChild(nav);
     }
-    function play() {
-      stop();
-      timer = setInterval(function () { cur = (cur + 1) % M.TRACE.steps.length; paint(); }, 3600);
-      paint();
-    }
-    function stop() { if (timer) { clearInterval(timer); timer = 0; return true; } return false; }
-    M.traceStop = function () { if (stop()) paint(); };
-    paint();
+    buildCase();
   }
 
   /* ── 风格实验室 ── */
@@ -567,8 +580,8 @@
     var page = el('div', 'page');
     page.appendChild(el('div', 'page-head',
       '<div class="k">Style Lab · 美术方向实验室</div><h1>把「高级感」<em>拆成参数</em></h1>' +
-      '<p>「简洁的高级感」不是一种玄学，它是若干可命名、可调节的决定：中性场承载色彩、发丝线代替边框、字号阶代替加框、留白成组、颗粒去塑料味。' +
-      '下面六种美术方向是六套完整配方，点一下整站立刻换人格；「外观」控制台里每一个参数都能单独拧。看不懂某个词，往下翻术语表。</p>' +
+      '<p>「简洁的高级感」不是玄学，而是一组能命名、能调节的决定：中性场承载色彩、发丝线代替边框、字号阶代替加框、留白成组、颗粒去塑料味。' +
+      '下面六种美术方向是六套完整配方，点一下整站立刻换人格；想自己拧参数，直接去看第 04 节「精调旋钮」。看不懂某个词就翻第 03 节术语表，点「调这一项」会直接跳到对应旋钮。</p>' +
       '<div class="rule"></div>'));
 
     page.appendChild(el('div', 'sect-k', '<span class="no">01</span>六种美术方向 · Art Directions'));
@@ -623,7 +636,13 @@
     });
     page.appendChild(tl);
 
-    page.appendChild(el('div', 'sect-k', '<span class="no">04</span>当前配方 · Your Recipe'));
+    page.appendChild(el('div', 'sect-k', '<span class="no">04</span>精调旋钮 · Fine Tuning'));
+    var lab = el('div', 'panel style-lab');
+    lab.id = 'style-knobs';
+    page.appendChild(lab);
+    if (M.mountStyleLab) M.mountStyleLab(lab);
+
+    page.appendChild(el('div', 'sect-k', '<span class="no">05</span>当前配方 · Your Recipe'));
     var rec = el('div', 'panel');
     var rt = el('div', '');
     rt.style.cssText = 'display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px';
@@ -633,9 +652,13 @@
     row.style.maxWidth = '520px';
     var bCopy = el('button', 'btn', M.il('clipboard', '复制配方文本'));
     var bExp = el('button', 'btn acc', M.il('braces', '导出主题 JSON'));
+    var bImp = el('button', 'btn', M.il('upload', '导入主题 JSON'));
     var bRnd = el('button', 'btn', M.il('dice', '随机一种美术方向'));
+    var bRst = el('button', 'btn', M.il('reset', '重置为深空影院'));
     var bBack = el('button', 'btn', M.il('atlas', '回到星图看效果'));
-    row.appendChild(bCopy); row.appendChild(bExp); row.appendChild(bRnd); row.appendChild(bBack);
+    var fileIn = el('input', ''); fileIn.type = 'file'; fileIn.accept = '.json,application/json'; fileIn.style.display = 'none';
+    row.appendChild(bCopy); row.appendChild(bExp); row.appendChild(bImp); row.appendChild(bRnd); row.appendChild(bRst); row.appendChild(bBack);
+    row.appendChild(fileIn);
     rec.appendChild(rt); rec.appendChild(vals); rec.appendChild(row);
     page.appendChild(rec);
 
@@ -664,7 +687,19 @@
       M.copy(txt); M.toast('配方已复制，可以直接粘给别人描述你要的效果');
     };
     bExp.onclick = function () { if (M.exportTheme) M.exportTheme(); };
+    bImp.onclick = function () { fileIn.click(); };
+    fileIn.onchange = function () {
+      var f = fileIn.files && fileIn.files[0]; if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        try { M.importThemeData(JSON.parse(String(fr.result)), f.name); }
+        catch (err) { M.toast('这个文件不是有效的主题 JSON'); }
+        fileIn.value = '';
+      };
+      fr.readAsText(f);
+    };
     bRnd.onclick = function () { var t = M.randomStyle(); M.toast('随机配方 · 底子取自「' + t.n + '」'); };
+    bRst.onclick = function () { M.setTheme('cinema'); M.toast('外观已回到「深空影院」'); };
     bBack.onclick = function () { M.setView('atlas'); };
 
     root.appendChild(page);

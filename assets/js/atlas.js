@@ -28,7 +28,7 @@
     this.P = {
       layout: 'nebula', colorBy: 'layer', repulsion: 1.0, linkDist: 1.0, edgeAlpha: 0.5,
       nodeScale: 1.0, glow: 1.0, dust: 0.6, labels: 0.5, curve: 0.5, speed: 1.0,
-      depth: 0.5, grid: false, drift: true, focus: false, showCf: true, showCo: true, showDep: true
+      depth: 0.5, grid: false, drift: true, focus: false, showCf: false, showCo: false, showDep: true
     };
     this.filterLayers = {}; this.filterThreads = {};
     M.LAYERS.forEach(function (l) { this.filterLayers[l.id] = true; }, this);
