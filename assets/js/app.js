@@ -146,7 +146,7 @@
     var bind = bindName(n.b);
     var head = drawer.querySelector('.dr-head');
     head.innerHTML = '<button class="close" aria-label="关闭">' + M.icon('x') + '</button>' +
-      '<div class="dr-coord"><span class="lc">' + n.layer.code + '</span><span class="dm">' + esc(n.layer.n) + '</span><span class="dm">·</span><span class="dm">' + esc(M.DIMS.filter(function (d) { return d.id === n.dim; })[0].n) + '维度</span><span class="dm">·</span><span class="dm">' + esc(n.d) + '</span></div>' +
+      '<div class="dr-coord"><span class="lc">' + n.layer.code + '</span><span class="dm">' + esc(n.layer.n) + '</span><span class="dm">·</span><span class="dm">' + esc(M.DIMS.filter(function (d) { return d.id === n.dim; })[0].n) + '维度</span><span class="dm">·</span><span class="dm">' + esc(n.d) + '</span>' + ((n.r || n.code) ? '<span class="dm deep">深卡</span>' : '') + '</div>' +
       '<h2>' + esc(n.n) + '</h2><div class="en">' + esc(n.e) + '</div>';
     head.querySelector('.close').onclick = closeCard;
     var body = drawer.querySelector('.dr-body');
@@ -182,7 +182,7 @@
     n.t.forEach(function (t) {
       var T = M.THREADS.filter(function (x) { return x.id === t; })[0];
       var b = el('button', 'lnk', '<span class="dot" style="background:' + T.hue + '"></span>' + esc(T.n));
-      b.onclick = function () { M.setView('matrix'); };
+      b.onclick = function () { closeCard(); M.setView('matrix'); if (M.matrixSelect) M.matrixSelect(n.L, t); };
       tr.appendChild(b);
     });
     th.appendChild(tr); body.appendChild(th);
@@ -349,7 +349,7 @@
     rail_.appendChild(g4);
 
     var g5 = el('div', 'grp', grpHead('A3', 'eye', '显示'));
-    ctlRefs.grid = toggle(g5, 'grid', '坐标网格');
+    ctlRefs.grid = toggle(g5, 'grid', '坐标网格', function (v) { if (styleRefs.grid) styleRefs.grid.classList.toggle('on', v); });
     ctlRefs.drift = toggle(g5, 'drift', '缓慢自转');
     ctlRefs.focus = toggle(g5, 'focus', '邻域聚焦');
     advBox.appendChild(g5);
@@ -825,11 +825,13 @@
     function hi() { sug.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('cur', i === cur); }); }
     function pick(n) {
       sug.classList.remove('on');
-      inp.value = n.n; M.state.query = n.n; atlas.query = n.n; atlas.applyFilter();
+      inp.value = n.n; M.state.query = n.n; atlas.query = n.n;
       if (M.cardRefresh) M.cardRefresh();
       clr.style.display = 'block';
       if (M.state.view !== 'atlas') M.setView('atlas');
-      atlas.filterLayers[n.L] = true; M.syncLegend();
+      atlas.filterLayers[n.L] = true;
+      n.t.forEach(function (t) { atlas.filterThreads[t] = true; });
+      atlas.applyFilter(); M.syncLegend();
       atlas.sel = n.id; atlas.focusNode(n.id, 1.8);
       M.openCard(n.id);
     }
@@ -952,7 +954,8 @@
       clearInterval(iv);
       var b = document.getElementById('boot');
       if (b) { b.classList.add('gone'); setTimeout(function () { if (b.parentNode) b.remove(); }, 800); }
-      M.toast('点击节点看卡片 · 拖拽平移 · 滚轮缩放 · 按 C 唤出控制台');
+      var touchUI = window.innerWidth <= 760 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      M.toast(touchUI ? '轻点节点看卡片 · 单指平移 · 双指缩放' : '点击节点看卡片 · 拖拽平移 · 滚轮缩放 · 按 C 唤出控制台');
     }
     /* 后台标签页的定时器会被节流，所以按真实耗时判定，并在页面转前台时立即收尾 */
     iv = setInterval(function () {

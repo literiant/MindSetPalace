@@ -230,6 +230,7 @@
   Atlas.prototype.resize = function () {
     var r = this.cv.getBoundingClientRect();
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var pw = this.w, ph = this.h;
     this.w = Math.max(1, r.width); this.h = Math.max(1, r.height);
     this.cv.width = Math.round(this.w * this.dpr);
     this.cv.height = Math.round(this.h * this.dpr);
@@ -239,6 +240,9 @@
       this._fit = true;
       this._autoFit = 3.2;
       this.fit(true);
+    } else if (this._fit && pw > 60 && ph > 60 && (Math.abs(this.w - pw) > 48 || Math.abs(this.h - ph) > 120) && !this._userCam) {
+      /* 视口尺寸大变（旋转屏幕 / 缩放窗口 / 控制台开合）且用户没动过镜头时，重新适配构图 */
+      this._autoFit = Math.max(this._autoFit, 1.8);
     }
   };
 
@@ -605,6 +609,7 @@
 
     /* 标签：按重要度贪心避让，四个候选位放不下就不画 */
     var thr = 1 - P.labels;
+    if (W < 720) thr = Math.min(.96, thr + (W < 480 ? .22 : .12));
     var maxDeg = 18;
     var cand = [];
     for (i = 0; i < order.length; i++) {
@@ -631,11 +636,20 @@
     }
     var medBox = null;
     if (P.layout === 'nebula') {
-      var mo = this.w2s(0, 0), mk = this.cam.k;
-      if (138 * mk >= 22) {
-        var mw = 138 * mk >= 46 ? 124 : 46, mh = 138 * mk >= 92 ? 44 : 20;
-        medBox = [mo[0] - mw * mk, mo[1] - mh * mk, mw * 2 * mk, mh * 2 * mk];
+      var mo = this.w2s(0, 0), mk = this.cam.k, mr2 = 138 * mk;
+      if (mr2 >= 22) {
+        var full2 = mr2 >= 46, fm2 = full2 ? clamp(30 * mk, 13, 34) : clamp(mr2 * .36, 9, 16);
+        g.font = '700 ' + fm2 + 'px "Noto Serif SC","Songti SC",serif';
+        var tw2 = g.measureText(full2 ? '思维宫殿' : '宫殿').width;
+        var top2 = mo[1] - (mr2 >= 92 ? 13 * mk + fm2 / 2 : fm2 / 2);
+        var bot2 = mo[1] + (mr2 >= 92 ? 32 * mk + 10 : fm2 / 2);
+        if (mr2 >= 92) {
+          g.font = clamp(10 * mk, 7, 12) + 'px "JetBrains Mono",Consolas,monospace';
+          tw2 = Math.max(tw2, g.measureText(M.STATS.nodes + ' CONCEPTS · ' + M.STATS.edges + ' LINKS').width, g.measureText('5 DIMENSIONS · 3 META AXES · 11 STRATA').width);
+        }
+        medBox = [mo[0] - tw2 / 2 - 8, top2 - 8, tw2 + 16, bot2 - top2 + 16];
         boxes.push(medBox);
+        g.textAlign = 'left'; g.textBaseline = 'top';
       }
     }
     g.textAlign = 'left'; g.textBaseline = 'middle';
@@ -796,11 +810,11 @@
       if (ids.length === 2) {
         var a = ptrs[ids[0]], b = ptrs[ids[1]];
         pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: self.cam.tk };
-        self.drag = null; self.panning = null; return;
+        self.drag = null; self.panning = null; self._userCam = true; return;
       }
       var p = self.pick(l[0], l[1]);
       if (p) { self.drag = { p: p, moved: 0, ox: l[0], oy: l[1] }; p.pin = true; }
-      else { self.panning = { x: l[0], y: l[1], cx: self.cam.tx, cy: self.cam.ty }; cv.classList.add('drag'); }
+      else { self.panning = { x: l[0], y: l[1], cx: self.cam.tx, cy: self.cam.ty }; cv.classList.add('drag'); self._userCam = true; }
       if (self.onDown) self.onDown();
     });
 
@@ -859,7 +873,7 @@
 
     cv.addEventListener('wheel', function (e) {
       e.preventDefault();
-      self._autoFit = 0;
+      self._autoFit = 0; self._userCam = true;
       var l = local(e);
       var before = self.s2w(l[0], l[1]);
       var f = Math.exp(-e.deltaY * .0016);
@@ -879,14 +893,14 @@
 
   Atlas.prototype.focusNode = function (id, k) {
     var p = this.idx[id]; if (!p) return;
-    this._autoFit = 0;
+    this._autoFit = 0; this._userCam = true;
     var c = Math.cos(this.rot), s = Math.sin(this.rot);
     this.cam.tx = p.x * c - p.y * s; this.cam.ty = p.x * s + p.y * c;
     if (k) this.cam.tk = clamp(k, .22, 4.5);
   };
   Atlas.prototype.reset = function () {
     this.nodes.forEach(function (p) { p.pin = false; });
-    this.rot = 0;
+    this.rot = 0; this._userCam = false;
     this._autoFit = 1.6;
     this.fit();
   };

@@ -16,7 +16,7 @@
     var page = el('div', 'page');
     var head = el('div', 'page-head',
       '<div class="k">Strata · 总纲与层析</div><h1>四个维度，<em>三条元轴</em>，十一层坐标</h1>' +
-      '<p>十层不是课程表，是坐标系。真正承重的是四个观察维度与三条元轴——它们解释了绝大多数「高级技术」为什么存在。先读总纲，再逐层展开。</p>');
+      '<p>十一层不是课程表，是坐标系。真正承重的是四个观察维度与三条元轴——它们解释了绝大多数「高级技术」为什么存在。先读总纲，再逐层展开。</p>');
     page.appendChild(head);
 
     var creed = el('div', 'creed');
@@ -119,14 +119,14 @@
     root.appendChild(page);
 
     var onlyDeep = false;
-    function render() {
+    function filtered() {
       var q = (M.state.query || '').trim().toLowerCase();
       var arr = M.NODES.filter(function (n) {
         if (fL.value !== 'all' && n.L !== +fL.value) return false;
         if (fT.value !== 'all' && n.t.indexOf(fT.value) < 0) return false;
         if (fD.value !== 'all' && n.dim !== fD.value) return false;
         if (onlyDeep && !(n.r || n.code)) return false;
-        if (q && (n.n + ' ' + n.e + ' ' + n.d + ' ' + n.p).toLowerCase().indexOf(q) < 0) return false;
+        if (q && (n.n + ' ' + n.e + ' ' + n.d + ' ' + n.p + ' ' + n.i + ' ' + n.c).toLowerCase().indexOf(q) < 0) return false;
         return true;
       });
       var s = fS.value;
@@ -136,18 +136,25 @@
         if (s === 'name') return a.n.localeCompare(b.n, 'zh');
         return a.L - b.L || b.degree - a.degree;
       });
+      return arr;
+    }
+    function render() {
+      var arr = filtered();
       grid.innerHTML = '';
       arr.forEach(function (n) {
         var c = el('div', 'kcard');
         c.style.setProperty('--ch', n.hue);
+        var deepTag = (n.r || n.code) ? '<span class="deep" title="附运行时账单或最小实现">深卡</span>' : '';
         c.innerHTML =
-          '<div class="kc-top"><span class="lc">' + n.layer.code + '</span><span class="tg">' + esc(n.d) + '</span><span class="deg">' + n.degree + ' 边</span></div>' +
+          '<div class="kc-top"><span class="lc">' + n.layer.code + '</span><span class="tg">' + esc(n.d) + '</span>' + deepTag + '<span class="deg">' + n.degree + ' 边</span></div>' +
           '<h3>' + esc(n.n) + '</h3><div class="en">' + esc(n.e) + '</div>' +
-          '<div class="prob">' + esc(n.p) + '</div>' +
+          '<div class="ksec k-prob"><span class="kl">问题</span><p>' + esc(n.p) + '</p></div>' +
+          '<div class="ksec k-idea"><span class="kl">思想</span><p>' + esc(n.i) + '</p></div>' +
+          '<div class="ksec k-cost"><span class="kl">代价</span><p>' + esc(n.c) + '</p></div>' +
+          '<div class="ksec k-bound"><span class="kl">边界</span><p>' + esc(n.bd) + '</p></div>' +
           '<div class="foot">' + n.t.map(function (t) { return '<span class="tg">' + esc(M.THREADS.filter(function (x) { return x.id === t; })[0].n) + '</span>'; }).join('') +
           '<span class="tg" style="color:var(--acc2)">' + esc(M.BINDS.filter(function (b) { return b.id === n.b; })[0].n) + '</span>' +
-          '<span class="tg" style="color:var(--danger)">' + n.x + ' 层间接</span></div>' +
-          '<div class="bd"><b>边界 </b>' + esc(n.bd) + '</div>';
+          '<span class="tg" style="color:var(--danger)">' + n.x + ' 层间接</span></div>';
         c.onclick = function () { M.openCard(n.id); };
         grid.appendChild(c);
       });
@@ -155,9 +162,15 @@
       empty.style.display = arr.length ? 'none' : 'block';
     }
     [fL, fT, fD, fS].forEach(function (s) { s.onchange = render; });
-    deep.onclick = function () { onlyDeep = !onlyDeep; deep.classList.toggle('acc', onlyDeep); deep.textContent = onlyDeep ? '显示全部' : '只看深卡'; render(); };
+    deep.onclick = function () {
+      onlyDeep = !onlyDeep;
+      deep.classList.toggle('acc', onlyDeep);
+      deep.innerHTML = M.il('sparkle', onlyDeep ? '显示全部' : '只看深卡');
+      render();
+    };
     rnd.onclick = function () {
-      var pool = M.NODES.filter(function (n) { return n.degree > 4; });
+      var pool = filtered();
+      if (!pool.length) pool = M.NODES;
       var n = pool[Math.floor(Math.random() * pool.length)];
       M.openCard(n.id); M.toast('随机抽检：' + n.n + ' —— 试着不看卡片说出它的代价与反例');
     };
@@ -192,29 +205,43 @@
         return ns;
       });
     });
+    var cells = [];
+    function inspect(li, ti) {
+      var L = M.LAYERS[li], T = M.THREADS[ti], ns = grid[li][ti];
+      if (!ns.length) return;
+      cells.forEach(function (r) { r.forEach(function (c) { c.classList.remove('sel'); }); });
+      cells[li][ti].classList.add('sel');
+      detail.innerHTML = '<div style="font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:' + L.hue + '">' + L.code + ' × ' + esc(T.n) + ' · ' + ns.length + ' 个概念</div>' +
+        '<div style="font-size:12.5px;color:var(--ink2);margin-top:5px">' + esc(T.q) + '</div>';
+      var items = el('div', 'items');
+      ns.slice().sort(function (a, b) { return b.degree - a.degree; }).forEach(function (n) { items.appendChild(chip(n)); });
+      detail.appendChild(items);
+      detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    M.matrixSelect = function (Lid, Tid) {
+      var li = M.LAYERS.findIndex(function (l) { return l.id === Lid; });
+      var ti = M.THREADS.findIndex(function (t) { return t.id === Tid; });
+      if (li < 0 || ti < 0) return;
+      inspect(li, ti);
+    };
     M.LAYERS.forEach(function (L, li) {
       var tr = el('tr');
       var th = el('th', 'rowh', '<span class="lc">' + L.code + '</span><span class="nm">' + esc(L.n) + '</span>');
       th.style.setProperty('--mh', L.hue); tr.appendChild(th);
+      var rowCells = [];
       M.THREADS.forEach(function (T, ti) {
         var ns = grid[li][ti];
         var td = el('td', 'cell' + (ns.length ? '' : ' zero'), ns.length ? String(ns.length) : '·');
         var inten = ns.length / max;
-        td.style.background = ns.length ? M.rgba(L.hue, .1 + inten * .62) : 'rgba(255,255,255,.018)';
-        td.style.borderColor = ns.length ? M.rgba(T.hue, .2 + inten * .3) : 'rgba(255,255,255,.04)';
-        td.title = L.code + ' × ' + T.n + '：' + ns.length + ' 个概念';
         if (ns.length) {
-          td.onclick = function () {
-            detail.innerHTML = '<div style="font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:' + L.hue + '">' + L.code + ' × ' + esc(T.n) + ' · ' + ns.length + ' 个概念</div>' +
-              '<div style="font-size:12.5px;color:var(--ink2);margin-top:5px">' + esc(T.q) + '</div>';
-            var items = el('div', 'items');
-            ns.sort(function (a, b) { return b.degree - a.degree; }).forEach(function (n) { items.appendChild(chip(n)); });
-            detail.appendChild(items);
-            detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          };
+          td.style.background = M.rgba(L.hue, .1 + inten * .62);
+          td.style.borderColor = M.rgba(T.hue, .2 + inten * .3);
         }
-        tr.appendChild(td);
+        td.title = L.code + ' × ' + T.n + '：' + ns.length + ' 个概念';
+        if (ns.length) td.onclick = function () { inspect(li, ti); };
+        tr.appendChild(td); rowCells.push(td);
       });
+      cells.push(rowCells);
       tbody.appendChild(tr);
     });
     tb.appendChild(tbody); wrap.appendChild(tb); page.appendChild(wrap);
@@ -270,11 +297,11 @@
     side.appendChild(el('div', '', '<div style="height:14px"></div>'));
     var qbox = el('div', '');
     qbox.innerHTML = '<div style="font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--acc2)">THREE QUESTIONS · 随身三问</div>';
-    M.QUESTIONS.forEach(function (q) { qbox.appendChild(el('div', '', '<div style="font-family:var(--serif);font-size:14px;color:#d8f6ff;margin-top:8px">· ' + esc(q) + '</div>')); });
+    M.QUESTIONS.forEach(function (q) { qbox.appendChild(el('div', '', '<div class="qs-q">· ' + esc(q) + '</div>')); });
     side.appendChild(qbox);
     grid.appendChild(main); grid.appendChild(side); page.appendChild(grid); root.appendChild(page);
 
-    var S = { step: 'name', name: '', dim: null, bind: null, L: null, qi: 0, ind: null, own: '', cost: '', trail: [] };
+    var S = { step: 'name', name: '', dim: null, bind: null, L: null, qi: 0, ind: null, own: '', cost: '', hit: null, trail: [] };
 
     function trail() {
       var t = el('div', 'trail');
@@ -316,13 +343,7 @@
           if (!v) { hint.textContent = '先写下一个概念名。'; hint.style.color = 'var(--warn)'; return; }
           S.name = v;
           var hit = M.NODES.filter(function (n) { return n.n === v || n.e.toLowerCase() === v.toLowerCase(); })[0];
-          if (hit) {
-            hint.innerHTML = '已在宫殿中：<b style="color:var(--acc2)">' + esc(hit.n) + '</b>（' + hit.layer.code + '）。可直接查看，或继续走一遍决策树验证你的判断。';
-            hint.style.color = 'var(--ink2)';
-            var b = el('button', 'btn', M.il('fileText', '直接查看这张卡')); b.style.marginTop = '8px';
-            b.onclick = function () { M.openCard(hit.id); };
-            box.appendChild(b);
-          }
+          S.hit = hit || null;
           next('dim');
         }
         go.onclick = tryGo;
@@ -330,6 +351,14 @@
         main.appendChild(box);
         setTimeout(function () { inp.focus(); }, 60);
       } else if (S.step === 'dim') {
+        if (S.hit) {
+          var found = el('div', 'cls-found');
+          found.innerHTML = '<div>已在宫殿中：<b style="color:var(--acc2)">' + esc(S.hit.n) + '</b>（' + S.hit.layer.code + ' · ' + esc(S.hit.layer.n) + '）。可以直接看完整卡片，也可以继续走完决策树，验证你的判断是否和宫殿一致。</div>';
+          var fb = el('button', 'btn acc', M.il('fileText', '直接查看这张卡'));
+          fb.onclick = function () { M.openCard(S.hit.id); };
+          found.appendChild(fb);
+          main.appendChild(found);
+        }
         main.appendChild(qcard('STEP 01 · Q0', '「' + S.name + '」在回答哪个维度的问题？',
           M.DIMS.map(function (d) { return [d.id, '<b>' + d.n + '</b> —— ' + d.desc]; }),
           function (v) { S.dim = v; next('bind'); }));
@@ -404,9 +433,12 @@
         var toAtlas = el('button', 'btn acc', M.il('atlas', '在星图中定位该层'));
         toAtlas.onclick = function () {
           M.setView('atlas');
-          var target = peers[0];
-          if (target) { M.atlas.sel = target.id; M.atlas.focusNode(target.id, 1.5); M.openCard(target.id); }
-          M.toast('已定位到 ' + L.code + '。把「' + S.name + '」与这些邻居连线，它才真正进入宫殿。');
+          M.atlas.P.layout = 'strata'; M.atlas.rot = 0; M.syncControls();
+          M.LAYERS.forEach(function (l) { M.atlas.filterLayers[l.id] = (l.id === S.L); });
+          M.THREADS.forEach(function (t) { M.atlas.filterThreads[t.id] = true; });
+          M.atlas.applyFilter(); M.syncLegend();
+          M.atlas._autoFit = 2.4;
+          M.toast('已切到层序布局并只显示 ' + L.code + '。把「' + S.name + '」与这些邻居连线，它才真正进入宫殿。');
         };
         var copy = el('button', 'btn', M.il('copy', '复制卡片文本'));
         copy.onclick = function () {
@@ -416,7 +448,7 @@
           M.copy(txt); M.toast('卡片文本已复制');
         };
         var again = el('button', 'btn wide', M.il('rotate', '归档下一个概念'));
-        again.onclick = function () { S = { step: 'name', name: '', dim: null, bind: null, L: null, qi: 0, ind: null, own: '', cost: '', trail: [] }; render(); };
+        again.onclick = function () { S = { step: 'name', name: '', dim: null, bind: null, L: null, qi: 0, ind: null, own: '', cost: '', hit: null, trail: [] }; render(); };
         acts.appendChild(toAtlas); acts.appendChild(copy); acts.appendChild(again);
         r.appendChild(acts);
         main.appendChild(r);
@@ -475,9 +507,11 @@
       var atlas = el('button', 'btn', M.il('atlas', '在星图中看这一层'));
       atlas.onclick = function () {
         M.setView('atlas');
-        M.atlas.P.layout = 'strata'; M.syncControls();
-        M.atlas.filterLayers = {}; M.LAYERS.forEach(function (l) { M.atlas.filterLayers[l.id] = (l.id === s.L); });
+        M.atlas.P.layout = 'strata'; M.atlas.rot = 0; M.syncControls();
+        M.LAYERS.forEach(function (l) { M.atlas.filterLayers[l.id] = (l.id === s.L); });
+        M.THREADS.forEach(function (t) { M.atlas.filterThreads[t.id] = true; });
         M.atlas.applyFilter(); M.syncLegend();
+        M.atlas._autoFit = 2.4;
         M.toast('已切到层序布局并只显示 ' + L.code + '。点图例可恢复全部层。');
       };
       nav.appendChild(prev); nav.appendChild(next); nav.appendChild(auto); nav.appendChild(el('span', 'sp')); nav.appendChild(atlas);
