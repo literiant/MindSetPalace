@@ -462,56 +462,67 @@
     }, 90);
     M.toast('已定位到「' + nm + '」，拖动即刻生效');
   };
-  /* ── 沉浸模式：界面退场，只留内容 ── */
-  var dockT = 0, dock = null, immHint = null;
+  /* ── 沉浸模式：界面退场，只留内容；工具收进一颗可点开的功能球 ── */
+  var dock = null, dockOrb = null, dockOpen = false, immHint = null;
+  function openDock(on) {
+    dockOpen = !!on;
+    if (dock) dock.classList.toggle('show', dockOpen);
+    if (dockOrb) {
+      dockOrb.classList.toggle('on', dockOpen);
+      dockOrb.setAttribute('aria-expanded', dockOpen ? 'true' : 'false');
+      dockOrb.title = dockOpen ? '收起功能球' : '功能球 · 点开工具栏';
+    }
+  }
   function buildDock() {
     dock = el('div', 'idock');
+    dock.setAttribute('role', 'toolbar');
+    dock.setAttribute('aria-label', '沉浸模式工具栏');
     function sel(label, opts, get, set) {
       var s = el('select', '');
       s.title = label; s.setAttribute('aria-label', label);
       opts.forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; s.appendChild(op); });
       s.value = get();
-      s.onchange = function () { set(s.value); };
+      s.onchange = function () { set(s.value); openDock(false); };
       dock.appendChild(s);
       return s;
     }
     var vs = sel('视图', [['atlas', '星图'], ['strata', '层析'], ['cards', '卡片'], ['matrix', '矩阵'], ['classify', '归档器'], ['trace', '链路'], ['style', '风格']],
-      function () { return M.state.view; }, function (v) { M.setView(v); wake(); });
+      function () { return M.state.view; }, function (v) { M.setView(v); });
     dock.appendChild(el('span', 'sep'));
     var ls = sel('布局', [['nebula', '星云'], ['strata', '层序'], ['orbit', '星环'], ['thread', '主线']],
       function () { return atlas.P.layout; },
-      function (v) { atlas.P.layout = v; if (v === 'strata') atlas.rot = 0; atlas._autoFit = 2.4; M.syncControls(); Audio.sweep(); wake(); });
-    var cs = sel('着色', [['layer', '层级'], ['dim', '维度'], ['bind', '绑定时机'], ['ind', '间接层'], ['thread', '主线']],
-      function () { return atlas.P.colorBy; },
-      function (v) { atlas.P.colorBy = v; M.syncControls(); wake(); });
+      function (v) { atlas.P.layout = v; if (v === 'strata') atlas.rot = 0; atlas._autoFit = 2.4; M.syncControls(); Audio.sweep(); });
     dock.appendChild(el('span', 'sep'));
     var bRnd = el('button', '', M.il('dice', '随机外观'));
-    bRnd.onclick = function () { var t = M.randomStyle(); M.toast('随机配方 · ' + t.n); wake(); };
+    bRnd.onclick = function () { var t = M.randomStyle(); M.toast('随机配方 · ' + t.n); openDock(false); };
     var bPng = el('button', '', M.il('image', '导出 PNG'));
-    bPng.onclick = function () { if (M.state.view !== 'atlas') M.setView('atlas'); setTimeout(function () { download('思维宫殿-星图.png', atlas.exportPNG()); }, 120); wake(); };
+    bPng.onclick = function () { if (M.state.view !== 'atlas') M.setView('atlas'); setTimeout(function () { download('思维宫殿-星图.png', atlas.exportPNG()); }, 120); openDock(false); };
     var bFit = el('button', '', M.il('crosshair', '复位视角'));
-    bFit.onclick = function () { atlas.reset(); wake(); };
+    bFit.onclick = function () { atlas.reset(); openDock(false); };
     var bExit = el('button', 'on', M.il('collapse', '退出沉浸'));
     bExit.onclick = function () { M.setImmersive(false); };
     dock.appendChild(bRnd); dock.appendChild(bPng); dock.appendChild(bFit); dock.appendChild(bExit);
     document.body.appendChild(dock);
-    immHint = el('div', 'imm-hint', '沉浸模式 · 移动指针唤出控制台 · F 或 ESC 退出');
+
+    dockOrb = el('button', 'idock-orb', M.icon('sliders'));
+    dockOrb.title = '功能球 · 点开工具栏';
+    dockOrb.setAttribute('aria-label', '沉浸模式功能球');
+    dockOrb.setAttribute('aria-expanded', 'false');
+    dockOrb.onclick = function (e) { e.stopPropagation(); openDock(!dockOpen); Audio.blip(dockOpen ? 5 : 2, false); };
+    document.body.appendChild(dockOrb);
+    document.addEventListener('pointerdown', function (e) {
+      if (dockOpen && !e.target.closest('.idock, .idock-orb')) openDock(false);
+    });
+
+    immHint = el('div', 'imm-hint', '沉浸模式 · 点底部功能球唤出工具 · F 或 ESC 退出');
     document.body.appendChild(immHint);
-    styleRefs.dock = { vs: vs, ls: ls, cs: cs };
-    dock.addEventListener('pointerenter', function () { clearTimeout(dockT); dock.classList.add('show'); });
-    dock.addEventListener('pointerleave', wake);
+    styleRefs.dock = { vs: vs, ls: ls };
   }
-  function wake() {
-    if (!document.body.classList.contains('immersive') || !dock) return;
-    dock.classList.add('show');
-    clearTimeout(dockT);
-    dockT = setTimeout(function () { dock.classList.remove('show'); }, 2600);
-  }
+  function closeDock() { openDock(false); }
   M.syncDock = function () {
     if (!styleRefs.dock) return;
     styleRefs.dock.vs.value = M.state.view;
     styleRefs.dock.ls.value = atlas.P.layout;
-    styleRefs.dock.cs.value = atlas.P.colorBy;
   };
   M.setImmersive = function (on) {
     document.body.classList.toggle('immersive', on);
@@ -523,14 +534,12 @@
       b.setAttribute('aria-label', b.title);
     }
     if (styleRefs.imm) styleRefs.imm.classList.toggle('on', on);
+    openDock(false);
     M.syncDock();
     if (on) {
-      wake();
-      if (immHint) { immHint.classList.add('show'); setTimeout(function () { immHint.classList.remove('show'); }, 3000); }
-      M.toast('沉浸模式 · 界面已退场，移动指针唤出控制台');
+      if (immHint) { immHint.classList.add('show'); clearTimeout(immHint._t); immHint._t = setTimeout(function () { immHint.classList.remove('show'); }, 3200); }
+      M.toast('沉浸模式 · 界面已退场，需要时点底部功能球');
     } else {
-      clearTimeout(dockT);
-      if (dock) dock.classList.remove('show');
       if (immHint) immHint.classList.remove('show');
       M.toast('已退出沉浸模式');
     }
@@ -580,6 +589,7 @@
     if (ctlRefs.layoutSeg) {
       ctlRefs.layoutSeg.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', LAYOUTS[i][0] === atlas.P.layout); });
       ctlRefs.colorSel.value = atlas.P.colorBy;
+      if (ctlRefs.colorCur) ctlRefs.colorCur.textContent = (COLORS.filter(function (x) { return x[0] === atlas.P.colorBy; })[0] || ['', '按层级 · 抽象程度'])[1];
       var ek = edgeKind();
       ctlRefs.edgeSeg.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', EDGES[i][0] === ek); });
       ctlRefs.edgeNote.textContent = edgeDesc(ek);
@@ -619,24 +629,35 @@
       '<div class="hud-head">' +
         '<span class="hud-title">' + M.icon('filter') + '<span>星图设置</span></span>' +
         '<div class="hud-tools">' +
-          '<button class="chip sm" id="legAll" title="选中全部层级与主线">' + M.il('check', '全选') + '</button>' +
-          '<button class="chip sm" id="legNone" title="清空全部筛选">' + M.il('ban', '全不选') + '</button>' +
           '<button class="hud-x" id="hudx" title="收起" aria-label="收起">' + M.icon('x') + '</button>' +
         '</div>' +
       '</div>' +
       '<div class="hud-sec"><div class="hud-lb">布局 · LAYOUT</div><div class="seg hud" id="hud-layout"></div></div>' +
-      '<div class="hud-sec"><div class="hud-lb">着色依据 · COLOR</div><select id="hud-color" aria-label="着色依据"></select>' +
-        '<div class="lens-wrap" id="hud-lens"><div class="lens" id="lens"></div></div></div>' +
       '<div class="hud-sec"><div class="hud-lb">关系边 · EDGES<span class="hud-tip">三选一，只显示一种免得线太乱</span></div><div class="seg hud" id="hud-edge"></div><div class="hud-note" id="edge-note"></div></div>' +
-      '<div class="hud-sec"><div class="hud-lb">层级 · LAYER<span class="hud-tip">点一下隐藏这一层</span></div><div class="legend" id="legend"></div></div>' +
-      '<div class="hud-sec"><div class="hud-lb">主线 · THREAD</div><div class="legend" id="legend-t"></div></div>' +
+      '<div class="hud-sec"><div class="hud-lb"><span>层级 · LAYER</span><span class="hud-tip">点一下隐藏这一层</span>' +
+        '<span class="hud-opts">' +
+          '<button class="hud-opt" id="layAll" title="选中全部层级">' + M.il('check', '全选') + '</button>' +
+          '<button class="hud-opt" id="layNone" title="隐藏全部层级">' + M.il('ban', '全不选') + '</button>' +
+        '</span></div><div class="legend" id="legend"></div></div>' +
+      '<div class="hud-sec"><div class="hud-lb"><span>主线 · THREAD</span><span class="hud-tip">点一下隐藏这条线</span>' +
+        '<span class="hud-opts">' +
+          '<button class="hud-opt" id="thrAll" title="选中全部主线">' + M.il('check', '全选') + '</button>' +
+          '<button class="hud-opt" id="thrNone" title="隐藏全部主线">' + M.il('ban', '全不选') + '</button>' +
+        '</span></div><div class="legend" id="legend-t"></div></div>' +
+      '<details class="hud-adv" id="hud-adv">' +
+        '<summary class="hud-adv-h">' + M.icon('droplet') + '<span>着色依据</span><span class="hud-adv-v" id="hud-color-cur"></span>' + M.icon('chevDown', 'cv') + '</summary>' +
+        '<div class="hud-adv-b">' +
+          '<select id="hud-color" aria-label="着色依据"></select>' +
+          '<div class="lens-wrap" id="hud-lens"><div class="lens" id="lens"></div></div>' +
+        '</div>' +
+      '</details>' +
       '<div class="hud-foot">' +
         '<div class="statline" id="stats"></div>' +
         '<div class="hint hud-hint-d"><b>拖拽</b> 平移 · <b>滚轮</b> 缩放 · <b>点击</b> 卡片 · <b>双击</b> 聚焦</div>' +
         '<div class="hint hud-hint-t"><b>单指</b> 平移 · <b>双指</b> 缩放 · <b>轻点</b> 卡片</div>' +
       '</div>';
     hudBtn.innerHTML = M.icon('filter');
-    hudBtn.title = '星图设置：布局、着色、关系边、图例筛选';
+    hudBtn.title = '星图设置：布局、关系边、图例筛选';
     hudBtn.setAttribute('aria-label', hudBtn.title);
     hudBtn.onclick = function () { setHubOpen(!hudOpen); Audio.blip(hudOpen ? 5 : 2, false); };
     document.getElementById('hudx').onclick = function () { setHubOpen(false); };
@@ -653,6 +674,7 @@
     COLORS.forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; cs.appendChild(op); });
     cs.onchange = function () { setColorBy(cs.value); };
     ctlRefs.colorSel = cs;
+    ctlRefs.colorCur = document.getElementById('hud-color-cur');
 
     var eseg = document.getElementById('hud-edge');
     EDGES.forEach(function (o) {
@@ -663,16 +685,18 @@
     ctlRefs.edgeSeg = eseg;
     ctlRefs.edgeNote = document.getElementById('edge-note');
 
-    document.getElementById('legAll').onclick = function () {
-      M.LAYERS.forEach(function (L) { atlas.filterLayers[L.id] = true; });
-      M.THREADS.forEach(function (T) { atlas.filterThreads[T.id] = true; });
-      atlas.applyFilter(); M.syncLegend(); Audio.blip(6, false);
-    };
-    document.getElementById('legNone').onclick = function () {
-      M.LAYERS.forEach(function (L) { atlas.filterLayers[L.id] = false; });
-      M.THREADS.forEach(function (T) { atlas.filterThreads[T.id] = false; });
-      atlas.applyFilter(); M.syncLegend(); Audio.blip(1, false);
-    };
+    function setAllLayers(on) {
+      M.LAYERS.forEach(function (L) { atlas.filterLayers[L.id] = on; });
+      atlas.applyFilter(); M.syncLegend(); Audio.blip(on ? 6 : 1, false);
+    }
+    function setAllThreads(on) {
+      M.THREADS.forEach(function (T) { atlas.filterThreads[T.id] = on; });
+      atlas.applyFilter(); M.syncLegend(); Audio.blip(on ? 6 : 1, false);
+    }
+    document.getElementById('layAll').onclick = function () { setAllLayers(true); };
+    document.getElementById('layNone').onclick = function () { setAllLayers(false); };
+    document.getElementById('thrAll').onclick = function () { setAllThreads(true); };
+    document.getElementById('thrNone').onclick = function () { setAllThreads(false); };
     document.addEventListener('pointerdown', function (e) {
       if (hudOpen && !e.target.closest('.hud-pop, .hud-btn')) setHubOpen(false);
     });
@@ -765,6 +789,7 @@
     atlas.visible = (v === 'atlas');
     if (v === 'atlas') { atlas.resize(); atlas.start(); }
     else if (hudOpen) setHubOpen(false);
+    if (dockOpen) openDock(false);
     if (v === 'style') { /* 风格页自带全部外观旋钮 */ }
     Audio.sweep();
     M.syncDock();
@@ -891,8 +916,6 @@
     paintSnd();
 
     document.getElementById('imm').onclick = function () { M.setImmersive(!document.body.classList.contains('immersive')); };
-    document.addEventListener('pointermove', wake);
-    document.addEventListener('wheel', wake, { passive: true });
 
     var rz;
     window.addEventListener('resize', function () {
@@ -903,7 +926,10 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (M.lbClose) { M.lbClose(); return; }
-        if (document.body.classList.contains('immersive')) { M.setImmersive(false); return; }
+        if (document.body.classList.contains('immersive')) {
+          if (dockOpen) { openDock(false); return; }
+          M.setImmersive(false); return;
+        }
         if (hudOpen) { setHubOpen(false); return; }
         closeCard(); return;
       }
