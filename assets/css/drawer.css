@@ -45,21 +45,25 @@
 .sec.bound p, .sec.cost p { color: var(--ink); }
 
 pre.code {
-  background: var(--field); border: 1px solid var(--hair); border-left: 2px solid var(--nh, var(--acc));
+  /* 代码配色仿 Dracula（dracula-theme.theme-dracula）：紫底 + 粉/青/绿/黄/紫/橙 */
+  --d-bg: #282a36; --d-line: #44475a; --d-fg: #f8f8f2; --d-com: #6272a4;
+  --d-cyan: #8be9fd; --d-green: #50fa7b; --d-orange: #ffb86c; --d-pink: #ff79c6;
+  --d-purple: #bd93f9; --d-red: #ff5555; --d-yellow: #f1fa8c;
+  background: var(--d-bg); border: 1px solid var(--d-line); border-left: 2px solid var(--nh, var(--d-purple));
   border-radius: var(--r); padding: 13px 14px; overflow-x: auto; font-family: var(--mono);
-  font-size: calc(11.5px * var(--ui)); line-height: 1.75; color: var(--ink2); margin-top: 8px; white-space: pre;
+  font-size: calc(11.5px * var(--ui)); line-height: 1.75; color: var(--d-fg); margin-top: 8px; white-space: pre;
   tab-size: 2;
 }
 pre.code::-webkit-scrollbar { height: 6px; }
-pre.code::-webkit-scrollbar-thumb { background: var(--hair3); }
-pre.code .tk-kw { color: var(--acc); }
-pre.code .tk-type { color: var(--acc2); }
-pre.code .tk-fn { color: var(--ink); }
-pre.code .tk-str { color: var(--ok); }
-pre.code .tk-num { color: var(--warn); }
-pre.code .tk-com { color: var(--ink3); }
-pre.code .tk-ns { color: var(--acc2); }
-pre.code .tk-pre { color: var(--danger); }
+pre.code::-webkit-scrollbar-thumb { background: var(--d-com); }
+pre.code .tk-kw { color: var(--d-pink); }
+pre.code .tk-type { color: var(--d-cyan); font-style: italic; }
+pre.code .tk-fn { color: var(--d-green); }
+pre.code .tk-str { color: var(--d-yellow); }
+pre.code .tk-num { color: var(--d-purple); }
+pre.code .tk-com { color: var(--d-com); font-style: italic; }
+pre.code .tk-ns { color: var(--d-orange); }
+pre.code .tk-pre { color: var(--d-orange); }
 
 .links, .uses, .known { display: flex; flex-wrap: wrap; gap: 5px; }
 .lnk {

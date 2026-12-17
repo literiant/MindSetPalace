@@ -41,6 +41,7 @@
       else if (tok.charAt(0) === '#') cls = 'pre';
       else if (tok.charAt(0) === '"' || tok.charAt(0) === "'") cls = 'str';
       else if (/^(?:0x[0-9a-fA-F]+|\d)/.test(tok)) cls = 'num';
+      else if (/^(?:true|false|nullptr)$/.test(tok)) cls = 'num';
       else if (CODE_KW[tok]) cls = 'kw';
       else if (/^(?:std|fmt|UnityEngine)$/.test(tok)) cls = 'ns';
       else if (CODE_TY[tok]) cls = 'type';
