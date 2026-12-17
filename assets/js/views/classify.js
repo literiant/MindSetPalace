@@ -153,12 +153,12 @@
         r.innerHTML = '<div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:' + L.hue + '">PLACED · 已就位</div>' +
           '<h3>' + esc(S.name) + '</h3>' +
           '<div class="rl">' + L.code + ' · ' + esc(L.n) + ' ／ ' + esc(M.DIMS.filter(function (d) { return d.id === S.dim; })[0].n) + '维度</div>';
-        var ax = el('div', 'axes');
-        ax.innerHTML =
-          '<div class="ax"><span class="k">绑定时机</span><span class="v">' + esc(M.BINDS.filter(function (b) { return b.id === S.bind; })[0].n) + '</span><div class="bar"><i style="width:' + ((M.BINDS.findIndex(function (b) { return b.id === S.bind; }) + 1) / 6 * 100) + '%;background:var(--warn)"></i></div></div>' +
-          '<div class="ax"><span class="k">间接层</span><span class="v">' + S.ind + ' 层</span><div class="bar"><i style="width:' + (S.ind / 3 * 100) + '%;background:var(--danger)"></i></div></div>' +
-          '<div class="ax"><span class="k">所有权</span><span class="v" style="font-size:11px">' + esc(S.own) + '</span><div class="bar"><i style="width:100%;background:var(--acc2)"></i></div></div>';
-        r.appendChild(ax);
+        var bindDef = M.BINDS.filter(function (b) { return b.id === S.bind; })[0];
+        r.insertAdjacentHTML('beforeend', M.axisRow([
+          { k: '绑定时机', v: bindDef.n, hue: bindDef.hue },
+          { k: '间接层', v: S.ind + ' 层' },
+          { k: '所有权', v: S.own }
+        ]));
         if (S.cost) r.appendChild(el('div', 'sec cost', '<h4>你写下的代价与反例</h4><p style="white-space:pre-wrap">' + esc(S.cost) + '</p>'));
         var peers = M.NODES.filter(function (n) { return n.L === S.L; }).sort(function (a, b) { return b.degree - a.degree; }).slice(0, 6);
         r.appendChild(el('div', 'sec', '<h4>应当连线的邻居 <span class="n">· 至少各写一个依赖 / 易混 / 可组合</span></h4>'));

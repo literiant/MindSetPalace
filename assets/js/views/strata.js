@@ -6,15 +6,27 @@
     var page = el('div', 'page');
     var head = el('div', 'page-head',
       '<div class="k">Strata · 总纲与层析</div><h1>四个维度，<em>三条元轴</em>，十一层坐标</h1>' +
-      '<p>十一层不是课程表，而是一张坐标系：从 L0（怎么想问题）一路排到 L10（让机器从数据里学）。先读上面十张总纲卡片和三条元轴——它们用大白话讲清这些技术为什么存在；再往下逐层看，每一层都在回答什么问题。</p>');
+      '<p>十一层不是课程表，而是一张坐标系：从 L0（怎么想问题）一路排到 L10（让机器从数据里学）。先读上面三组总纲卡片——三条元轴、L2–L10 的层级直觉、跨层与闭环——它们用大白话讲清这些技术为什么存在；再往下逐层看，每一层都在回答什么问题。</p>');
     page.appendChild(head);
 
-    var creed = el('div', 'creed');
-    M.INSIGHTS.forEach(function (ins) {
-      var c = el('div', 'c', '<div class="k">' + esc(ins.k) + '</div><div class="t">' + esc(ins.t) + '</div><div class="d">' + esc(ins.d) + '</div>');
-      creed.appendChild(c);
+    var GROUPS = [
+      { id: 'axis', no: '01', n: '三条元轴', e: 'META AXES' },
+      { id: 'layer', no: '02', n: '层级直觉 · L2–L10', e: 'LAYER INSIGHTS' },
+      { id: 'bridge', no: '03', n: '跨层与闭环', e: 'CROSS-LAYER' }
+    ];
+    GROUPS.forEach(function (G) {
+      var cards = M.INSIGHTS.filter(function (ins) { return (ins.g || 'layer') === G.id; });
+      if (!cards.length) return;
+      var wrap = el('div', 'creed-group');
+      wrap.appendChild(el('div', 'creed-h',
+        '<span class="c-no">' + G.no + '</span><span class="c-k">' + G.n + '</span><span class="c-e">' + G.e + '</span>'));
+      var grid = el('div', 'creed creed-' + G.id);
+      cards.forEach(function (ins) {
+        grid.appendChild(el('div', 'c', '<div class="k">' + esc(ins.k) + '</div><div class="t">' + esc(ins.t) + '</div><div class="d">' + esc(ins.d) + '</div>'));
+      });
+      wrap.appendChild(grid);
+      page.appendChild(wrap);
     });
-    page.appendChild(creed);
 
     var q3 = el('div', 'qthree');
     M.QUESTIONS.forEach(function (q, i) { q3.appendChild(el('div', '', '<span style="font-family:var(--mono);font-size:10px;color:var(--acc2);display:block;margin-bottom:4px">自检 0' + (i + 1) + '</span>' + esc(q))); });

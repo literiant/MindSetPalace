@@ -134,19 +134,10 @@
     };
     updatePin();
     bodyEl.innerHTML = '';
-    if (bind) {
-      var axes = el('div', 'axes axes-single');
-      var bi = M.BINDS.findIndex(function (b) { return b.id === n.b; });
-      axes.innerHTML =
-        '<div class="ax"><span class="k">绑定时机</span><span class="v">' + esc(bind.n) + '</span><div class="bar"><i style="width:' + ((bi + 1) / 6 * 100) + '%;background:' + bind.hue + '"></i></div></div>';
-      bodyEl.appendChild(axes);
-    }
-    if (n.x && n.x > 0) {
-      var ind = el('div', 'sec indep');
-      ind.innerHTML = section('layout', '间接层', '调用者与真正干活的人之间隔了几层') +
-        '<div class="indep-box"><span class="v">' + n.x + ' 层</span><div class="bar"><i style="width:' + Math.min(100, n.x / 3 * 100) + '%"></i></div></div>';
-      bodyEl.appendChild(ind);
-    }
+    var axisItems = [];
+    if (bind) axisItems.push({ k: '绑定时机', v: bind.n, hue: bind.hue });
+    if (n.x && n.x > 0) axisItems.push({ k: '间接层', v: n.x + ' 层' });
+    if (axisItems.length) bodyEl.insertAdjacentHTML('beforeend', M.axisRow(axisItems));
     bodyEl.appendChild(el('div', 'sec def', section('book', '定义', '这个概念是什么') + '<p>' + esc((M.DEFS && M.DEFS[n.id]) || n.i) + '</p>'));
     bodyEl.appendChild(el('div', 'sec', section('question', '问题背景', '没有它会怎样') + '<p>' + esc(n.p) + '</p>'));
     bodyEl.appendChild(el('div', 'sec', section('bulb', '核心思想', '它怎么解决') + '<p>' + esc(n.i) + '</p>'));
@@ -155,7 +146,7 @@
     if (n.o) bodyEl.appendChild(el('div', 'sec', section('key', '所有权与状态', '元轴 C：谁负责释放、谁有资格改') + '<p>' + esc(n.o) + '</p>'));
     if (n.code) {
       var cs = el('div', 'sec', section('code', '最小实现', '手写玩具版'));
-      var pre = el('pre', 'code'); pre.textContent = n.code; cs.appendChild(pre); bodyEl.appendChild(cs);
+      var pre = el('pre', 'code'); pre.innerHTML = M.highlightCode(n.code); cs.appendChild(pre); bodyEl.appendChild(cs);
     }
     var dep = el('div', 'sec', section('branch', '依赖', '它站在谁的肩膀上')); dep.appendChild(linksRow(n.dep)); bodyEl.appendChild(dep);
     var cf = el('div', 'sec', '<h4 style="color:var(--danger)" title="名字像，机制不同" aria-label="易混淆：名字像，机制不同">' + M.icon('alert') + '<span>易混淆</span></h4>'); cf.appendChild(linksRow(n.cf, 'cf')); bodyEl.appendChild(cf);

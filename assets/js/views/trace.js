@@ -31,7 +31,7 @@
       var C = cases[ci];
       tabs.querySelectorAll('.chip').forEach(function (b, i) { b.classList.toggle('on', i === ci); });
       sub.textContent = C.brief;
-      pre.textContent = C.code;
+      pre.innerHTML = M.highlightCode(C.code);
       rail.innerHTML = '';
       C.steps.forEach(function (s, i) {
         var L = M.LAYERS[s.L];
@@ -50,7 +50,7 @@
       body.style.setProperty('--th', L.hue);
       body.innerHTML = '<div class="lay">' + L.code + ' · ' + esc(L.e) + ' · 第 ' + (cur + 1) + ' / ' + n + ' 站</div>' +
         '<h2>' + esc(L.n) + '</h2><div class="txt">' + esc(s.t) + '</div>';
-      if (s.code) { var p = el('pre', 'code'); p.textContent = s.code; body.appendChild(p); }
+      if (s.code) { var p = el('pre', 'code'); p.innerHTML = M.highlightCode(s.code); body.appendChild(p); }
       var sec = el('div', 'sec'); sec.style.marginTop = '14px';
       sec.innerHTML = '<h4>本层涉及的概念 <span class="n">· 点开看完整卡片</span></h4>';
       var lk = el('div', 'links');

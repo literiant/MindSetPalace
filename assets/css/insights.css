@@ -1,10 +1,24 @@
-/* ── 总纲 ── */
-.creed { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); margin-bottom: calc(26px * var(--dens)); }
-.creed .c { background: var(--field); padding: calc(20px * var(--dens)) calc(20px * var(--dens)); position: relative; transition: background var(--t2); border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+/* ── 总纲：按「三元轴 / 层级直觉 / 跨层与闭环」三层排列 ── */
+.creed-group { margin-bottom: calc(32px * var(--dens)); }
+.creed-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.creed-h .c-no { font-family: var(--mono); font-size: calc(9.5px * var(--ui)); letter-spacing: .22em; color: var(--acc); }
+.creed-h .c-k { font-family: var(--serif); font-size: calc(16px * var(--ui)); font-weight: 700; color: var(--ink); letter-spacing: .03em; }
+.creed-h .c-e { margin-left: auto; font-family: var(--mono); font-size: calc(8.5px * var(--ui)); letter-spacing: .22em; color: var(--ink4); }
+.creed { display: grid; border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); }
+.creed-axis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.creed-layer { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.creed-layer .c { grid-column: span 2; }
+.creed-layer .c:nth-child(n+4) { grid-column: span 3; }
+.creed-bridge { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.creed .c {
+  background: var(--field); padding: calc(20px * var(--dens)) calc(22px * var(--dens)); position: relative;
+  transition: background var(--t2); border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair);
+  min-width: 0;
+}
 .creed .c:hover { background: var(--surface); }
-.creed .c .k { font-family: var(--mono); font-size: calc(9px * var(--ui)); letter-spacing: .24em; color: var(--acc); }
-.creed .c .t { font-family: var(--serif); font-size: calc(16px * var(--ui)); font-weight: 700; margin: 10px 0 8px; line-height: 1.5; color: var(--ink); }
-.creed .c .d { font-size: calc(12px * var(--ui)); color: var(--ink2); line-height: 1.8; }
-.qthree { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: calc(18px * var(--dens)); margin: calc(22px * var(--dens)) 0 4px; }
+.creed .c .k { font-family: var(--mono); font-size: calc(9.5px * var(--ui)); letter-spacing: .24em; color: var(--acc); }
+.creed .c .t { font-family: var(--serif); font-size: calc(16.5px * var(--ui)); font-weight: 700; margin: 11px 0 9px; line-height: 1.5; color: var(--ink); }
+.creed .c .d { font-size: calc(12.6px * var(--ui)); color: var(--ink2); line-height: 1.82; }
+.creed-bridge .c .t { font-size: calc(18px * var(--ui)); }
+.qthree { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: calc(18px * var(--dens)); margin: calc(14px * var(--dens)) 0 4px; }
 .qthree div { border-left: 1px solid var(--acc-line); padding: 4px 0 4px 16px; font-family: var(--serif); font-size: calc(15px * var(--ui)); color: var(--ink); line-height: 1.7; }
-
