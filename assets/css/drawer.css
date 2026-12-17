@@ -45,14 +45,19 @@
 .sec.bound p, .sec.cost p { color: var(--ink); }
 
 pre.code {
-  /* 代码配色仿 Dracula（dracula-theme.theme-dracula）：紫底 + 粉/青/绿/黄/紫/橙 */
-  --d-bg: #282a36; --d-line: #44475a; --d-fg: #f8f8f2; --d-com: #6272a4;
+  /* 代码配色：深色主题用收敛版 Dracula；浅色主题用 Dracula 官方浅色版 Alucard 色板 */
+  --d-bg: #1d1b26; --d-line: #332f3d; --d-fg: #f8f8f2; --d-com: #7d84a6;
   --d-cyan: #8be9fd; --d-green: #50fa7b; --d-orange: #ffb86c; --d-pink: #ff79c6;
   --d-purple: #bd93f9; --d-red: #ff5555; --d-yellow: #f1fa8c;
   background: var(--d-bg); border: 1px solid var(--d-line); border-left: 2px solid var(--nh, var(--d-purple));
   border-radius: var(--r); padding: 13px 14px; overflow-x: auto; font-family: var(--mono);
   font-size: calc(11.5px * var(--ui)); line-height: 1.75; color: var(--d-fg); margin-top: 8px; white-space: pre;
   tab-size: 2;
+}
+[data-mode="light"] pre.code {
+  --d-bg: #faf7ef; --d-line: #e6ded0; --d-fg: #2a2630; --d-com: #6c664b;
+  --d-cyan: #036a96; --d-green: #14710a; --d-orange: #a34d14; --d-pink: #a3144d;
+  --d-purple: #644ac9; --d-red: #cb3a2a; --d-yellow: #846e15;
 }
 pre.code::-webkit-scrollbar { height: 6px; }
 pre.code::-webkit-scrollbar-thumb { background: var(--d-com); }
