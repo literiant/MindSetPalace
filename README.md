@@ -83,7 +83,7 @@ node server.js
 
 ```
 MindSetPalace/
-├── index.html                  骨架 + 资源加载清单（CSS 16 个、JS 42 个，顺序即依赖）
+├── index.html                  骨架 + 资源加载清单（CSS 16 个、JS 43 个，顺序即依赖）
 ├── server.js                   可选的本地静态服务器
 ├── README.md                   本文件
 ├── 编程思维宫殿.md              原始设定稿（未改动）
@@ -99,7 +99,7 @@ MindSetPalace/
     │   └── responsive.css       全部媒体查询（保持最后加载）
     ├── js/
     │   ├── core/                events / state / dom / storage / io / audio
-    │   ├── data/                schema + 三层概念节点 + trace + graph
+    │   ├── data/                schema + 三层概念节点 + definitions（定义/译名）+ trace + graph
     │   ├── design/              theme-data（配方数据）/ theme（引擎）/ icons
     │   ├── atlas/               config / options / layout / simulation / renderer / interaction / export / atlas
     │   ├── ui/                  shell / sound / router / drawer / rail / hud / immersive / style-lab / search

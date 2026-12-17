@@ -27,7 +27,7 @@
     document.body.appendChild(el('div', 'grain-layer'));
 
     atlas.onHover = function (id) { if (id) M.Audio.blip(M.byId[id].L, false); };
-    atlas.onSelect = function (id) { if (id) M.Drawer.open(id); else M.Drawer.close(); };
+    atlas.onSelect = function (id) { if (id) M.Drawer.open(id); else M.Drawer.dismiss(); };
     atlas.onDown = function () { M.Audio.resume(); };
     atlas.onPin = function (id) { M.toast('已固定「' + M.byId[id].n + '」· 双击空白可解除全部固定'); };
 

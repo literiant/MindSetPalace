@@ -19,7 +19,7 @@ body.immersive .toast { bottom: 84px; }
 
 /* ── 图标：描边跟随文字色，尺寸跟随字号阶 ── */
 .ic { width: 1em; height: 1em; flex: none; display: block; overflow: visible; }
-.dr-head .close .ic { width: 15px; height: 15px; }
+.dr-actions .ic { width: 15px; height: 15px; }
 .sec > h4 .ic { width: 12px; height: 12px; opacity: .85; }
 .lnk .ic { width: 11px; height: 11px; }
 .chip .ic { width: 11px; height: 11px; }

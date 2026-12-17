@@ -1,6 +1,10 @@
 /* 思维宫殿 · 视图 · 卡片 */
 (function (M) {
   var el = M.el, esc = M.esc, chip = M.Views.chip;
+  function termHTML(n) {
+    var zh = M.TERM_ZH && M.TERM_ZH[n.id];
+    return esc(M.enOf ? M.enOf(n) : n.e) + (zh ? ' <span class="zh">· ' + esc(zh) + '</span>' : '');
+  }
   function cards(root, api) {
     root.innerHTML = '';
     var page = el('div', 'page');
@@ -40,7 +44,7 @@
         if (fT.value !== 'all' && n.t.indexOf(fT.value) < 0) return false;
         if (fD.value !== 'all' && n.dim !== fD.value) return false;
         if (onlyDeep && !(n.r || n.code)) return false;
-        if (q && (n.n + ' ' + n.e + ' ' + n.d + ' ' + n.p + ' ' + n.i + ' ' + n.c).toLowerCase().indexOf(q) < 0) return false;
+        if (q && (n.n + ' ' + (M.enOf ? M.enOf(n) : n.e) + ' ' + ((M.DEFS && M.DEFS[n.id]) || '') + ' ' + n.d + ' ' + n.p + ' ' + n.i + ' ' + n.c).toLowerCase().indexOf(q) < 0) return false;
         return true;
       });
       var s = fS.value;
@@ -60,15 +64,15 @@
         c.style.setProperty('--ch', n.hue);
         var deepTag = (n.r || n.code) ? '<span class="deep" title="附运行时账单或最小实现">深卡</span>' : '';
         c.innerHTML =
-          '<div class="kc-top"><span class="lc">' + n.layer.code + '</span><span class="tg">' + esc(n.d) + '</span>' + deepTag + '<span class="deg">' + n.degree + ' 边</span></div>' +
-          '<h3>' + esc(n.n) + '</h3><div class="en">' + esc(n.e) + '</div>' +
+          '<div class="kc-top"><span class="lc">' + n.layer.code + '</span><span class="tg">' + esc(n.d) + '</span>' + deepTag + '</div>' +
+          '<h3>' + esc(n.n) + '</h3><div class="en">' + termHTML(n) + '</div>' +
           '<div class="ksec k-prob"><span class="kl">问题</span><p>' + esc(n.p) + '</p></div>' +
           '<div class="ksec k-idea"><span class="kl">思想</span><p>' + esc(n.i) + '</p></div>' +
           '<div class="ksec k-cost"><span class="kl">代价</span><p>' + esc(n.c) + '</p></div>' +
           '<div class="ksec k-bound"><span class="kl">边界</span><p>' + esc(n.bd) + '</p></div>' +
           '<div class="foot">' + n.t.map(function (t) { return '<span class="tg">' + esc(M.THREADS.filter(function (x) { return x.id === t; })[0].n) + '</span>'; }).join('') +
           '<span class="tg" style="color:var(--acc2)">' + esc(M.BINDS.filter(function (b) { return b.id === n.b; })[0].n) + '</span>' +
-          '<span class="tg" style="color:var(--danger)">' + n.x + ' 层间接</span></div>';
+          (n.x > 0 ? '<span class="tg" style="color:var(--danger)">' + n.x + ' 层间接</span>' : '') + '</div>';
         c.onclick = function () { M.Drawer.open(n.id); };
         grid.appendChild(c);
       });
