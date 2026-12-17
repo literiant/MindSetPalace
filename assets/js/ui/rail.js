@@ -29,14 +29,6 @@
     grp.appendChild(t); return t;
   }
 
-  function buildRailOpen() {
-    var b = el('button', 'rail-open', M.icon('panel'));
-    b.title = '打开控制台 · C';
-    b.setAttribute('aria-label', '打开控制台');
-    b.onclick = function () { M.Shell.set('rail', true); };
-    document.body.appendChild(b);
-  }
-
   M.Rail = {
     init: function () {
       var rail = document.getElementById('rail');
@@ -47,7 +39,7 @@
       close.setAttribute('aria-label', '收起控制台');
       close.onclick = function () {
         M.Shell.set('rail', false);
-        M.toast(window.innerWidth > 900 ? '控制台已收起 · 按 C 或点右侧图标唤回' : '控制台已收起 · 点顶栏的控制台图标唤回');
+        M.toast('控制台已收起 · 按 C 或点顶栏图标唤回');
       };
       head.querySelector('.rt').appendChild(close);
       rail.appendChild(head);
@@ -79,8 +71,7 @@
       ctlRefs.focus = toggle(g3, 'focus', '邻域聚焦');
       rail.appendChild(g3);
 
-      buildRailOpen();
-      M.on('atlas:toggle', function (e) {
+            M.on('atlas:toggle', function (e) {
         if (ctlRefs[e.key]) ctlRefs[e.key].classList.toggle('on', !!e.value);
       });
     },

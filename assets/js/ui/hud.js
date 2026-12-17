@@ -13,6 +13,9 @@
   function edgeKind() {
     return M.atlas.P.showCf ? 'cf' : M.atlas.P.showCo ? 'co' : 'dep';
   }
+  function edgeLabel(k) {
+    return k === 'dep' ? '依赖' : k === 'co' ? '可组合' : '易混淆';
+  }
   function setOpen(on) {
     hudOpen = !!on;
     if (hudPop) hudPop.classList.toggle('on', hudOpen);
@@ -27,23 +30,35 @@
       M.THREADS.every(function (T) { return M.atlas.filterThreads[T.id]; });
     hudBtn.classList.toggle('act', !all);
   }
+  /* 着色图例：只给“色点 + 名词”，不写长篇解说 */
+  function colorItems(mode) {
+    if (mode === 'layer') return M.LAYERS.map(function (L) { return [L.hue, L.code + ' ' + L.n]; });
+    if (mode === 'dim') return M.DIMS.map(function (x) { return [x.hue, x.n]; });
+    if (mode === 'bind') return M.BINDS.map(function (x) { return [x.hue, x.n]; });
+    if (mode === 'ind') return OPT.indKeys;
+    if (mode === 'thread') return M.THREADS.map(function (x) { return [x.hue, x.n]; });
+    return [];
+  }
   function updateLens() {
     var box = document.getElementById('lens');
     if (!box || !M.atlas) return;
-    var P = M.atlas.P;
-    var m = OPT.lens[P.colorBy] || OPT.lens.layer;
-    var keys = {
-      dim: M.DIMS.map(function (x) { return [x.hue, x.n]; }),
-      bind: M.BINDS.map(function (x) { return [x.hue, x.n]; }),
-      ind: OPT.indKeys,
-      thread: M.THREADS.map(function (x) { return [x.hue, x.n]; })
-    }[P.colorBy];
-    var key = keys ? '<div class="key">' + keys.map(function (c) {
-      return '<span><i style="background:' + c[0] + ';box-shadow:0 0 7px ' + c[0] + '"></i>' + esc(c[1]) + '</span>';
-    }).join('') + '</div>' : '';
-    box.innerHTML = '<div class="k">' + M.icon('filter') + '<span>' + m.k + '</span></div><div class="t">' + m.t + '</div><div class="d">' + m.d + '</div>' + key;
-    var wrap = document.getElementById('hud-lens');
-    if (wrap) wrap.classList.toggle('nokey', !keys);
+    var mode = M.atlas.P.colorBy;
+    var keys = colorItems(mode);
+    box.innerHTML = '<div class="key' + (mode === 'layer' ? ' layers' : '') + '">' + keys.map(function (c) {
+      return '<span><i style="background:' + c[0] + '"></i>' + esc(c[1]) + '</span>';
+    }).join('') + '</div>';
+  }
+  /* 底部统计跟随当前筛选、搜索与当前绘制的边类型实时变化 */
+  function updateStats() {
+    var box = document.getElementById('stats');
+    if (!box || !M.atlas || !M.atlas.nodes) return;
+    var vis = M.atlas.nodes.filter(function (p) { return p.on; });
+    var kind = edgeKind();
+    var edges = M.atlas.edges.filter(function (e) {
+      return e.kind === kind && e.s.on && e.t.on;
+    }).length;
+    var deep = vis.filter(function (p) { return p.d.r || p.d.code; }).length;
+    box.innerHTML = '<em>' + vis.length + '</em> 概念 · <em>' + edges + '</em> ' + edgeLabel(kind) + ' · <em>' + deep + '</em> 深卡';
   }
   function setLayout(v) {
     M.atlas.setLayout(v);
@@ -66,15 +81,14 @@
     if (!M.atlas) return;
     if (refs.layoutSeg) {
       refs.layoutSeg.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', OPT.layouts[i].id === M.atlas.P.layout); });
-      refs.colorSel.value = M.atlas.P.colorBy;
-      if (refs.colorCur) refs.colorCur.textContent = (OPT.colors.filter(function (x) { return x.id === M.atlas.P.colorBy; })[0] || OPT.colors[0]).n;
+      refs.colorSeg.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', OPT.colors[i].id === M.atlas.P.colorBy); });
       var ek = edgeKind();
       refs.edgeSeg.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', OPT.edges[i].id === ek); });
-      refs.edgeNote.textContent = edgeDesc(ek);
     }
     if (M.Rail) M.Rail.sync();
     if (M.Immersive) M.Immersive.sync();
     updateLens();
+    updateStats();
   }
   function buildLegend() {
     var box = document.getElementById('legend');
@@ -132,28 +146,22 @@
         '</div>' +
       '</div>' +
       '<div class="hud-sec"><div class="hud-lb">布局 · LAYOUT</div><div class="seg hud" id="hud-layout"></div></div>' +
-      '<div class="hud-sec"><div class="hud-lb">关系边 · EDGES<span class="hud-tip">三选一，只显示一种免得线太乱</span></div><div class="seg hud" id="hud-edge"></div><div class="hud-note" id="edge-note"></div></div>' +
-      '<div class="hud-sec"><div class="hud-lb"><span>层级 · LAYER</span><span class="hud-tip">点一下隐藏这一层</span>' +
+      '<div class="hud-sec"><div class="hud-lb">关系边 · EDGES</div><div class="seg hud" id="hud-edge"></div></div>' +
+      '<div class="hud-sec"><div class="hud-lb"><span>层级 · LAYER</span>' +
         '<span class="hud-opts">' +
           '<button class="hud-opt" id="layAll" title="选中全部层级">' + M.il('check', '全选') + '</button>' +
           '<button class="hud-opt" id="layNone" title="隐藏全部层级">' + M.il('ban', '全不选') + '</button>' +
         '</span></div><div class="legend" id="legend"></div></div>' +
-      '<div class="hud-sec"><div class="hud-lb"><span>主线 · THREAD</span><span class="hud-tip">点一下隐藏这条线</span>' +
+      '<div class="hud-sec"><div class="hud-lb"><span>主线 · THREAD</span>' +
         '<span class="hud-opts">' +
           '<button class="hud-opt" id="thrAll" title="选中全部主线">' + M.il('check', '全选') + '</button>' +
           '<button class="hud-opt" id="thrNone" title="隐藏全部主线">' + M.il('ban', '全不选') + '</button>' +
         '</span></div><div class="legend" id="legend-t"></div></div>' +
-      '<details class="hud-adv" id="hud-adv">' +
-        '<summary class="hud-adv-h">' + M.icon('droplet') + '<span>着色依据</span><span class="hud-adv-v" id="hud-color-cur"></span>' + M.icon('chevDown', 'cv') + '</summary>' +
-        '<div class="hud-adv-b">' +
-          '<select id="hud-color" aria-label="着色依据"></select>' +
-          '<div class="lens-wrap" id="hud-lens"><div class="lens" id="lens"></div></div>' +
-        '</div>' +
-      '</details>' +
+      '<div class="hud-sec"><div class="hud-lb">着色依据 · COLOR</div>' +
+        '<div class="seg hud col" id="hud-color"></div>' +
+        '<div class="lens" id="lens"></div></div>' +
       '<div class="hud-foot">' +
-        '<div class="statline" id="stats"></div>' +
-        '<div class="hint hud-hint-d"><b>拖拽</b> 平移 · <b>滚轮</b> 缩放 · <b>点击</b> 卡片 · <b>双击</b> 聚焦</div>' +
-        '<div class="hint hud-hint-t"><b>单指</b> 平移 · <b>双指</b> 缩放 · <b>轻点</b> 卡片</div>' +
+        '<div class="statline" id="stats" title="当前可见的概念、连线与深卡数量，随筛选实时更新"></div>' +
       '</div>';
     hudBtn.innerHTML = M.icon('filter');
     hudBtn.title = '星图设置：布局、关系边、图例筛选';
@@ -169,11 +177,15 @@
     });
     refs.layoutSeg = seg;
 
-    var cs = document.getElementById('hud-color');
-    OPT.colors.forEach(function (o) { var op = el('option', '', o.n); op.value = o.id; cs.appendChild(op); });
-    cs.onchange = function () { setColorBy(cs.value); };
-    refs.colorSel = cs;
-    refs.colorCur = document.getElementById('hud-color-cur');
+    var cseg = document.getElementById('hud-color');
+    OPT.colors.forEach(function (o) {
+      var b = el('button', '', M.icon(o.ic) + '<span>' + esc(o.n) + '</span>');
+      b.title = o.t || o.n;
+      b.setAttribute('aria-label', b.title);
+      b.onclick = function () { setColorBy(o.id); };
+      cseg.appendChild(b);
+    });
+    refs.colorSeg = cseg;
 
     var eseg = document.getElementById('hud-edge');
     OPT.edges.forEach(function (o) {
@@ -182,7 +194,6 @@
       eseg.appendChild(b);
     });
     refs.edgeSeg = eseg;
-    refs.edgeNote = document.getElementById('edge-note');
 
     function setAllLayers(on) {
       M.LAYERS.forEach(function (L) { M.atlas.filterLayers[L.id] = on; });
@@ -212,12 +223,16 @@
   }
 
   M.HUD = {
-    init: function () { buildHud(); buildLegend(); },
+    init: function () {
+      buildHud(); buildLegend();
+      M.on('atlas:filter', updateStats);
+    },
     close: function () { setOpen(false); },
     open: setOpen,
     isOpen: function () { return hudOpen; },
     syncControls: syncControls,
     syncLegend: syncLegend,
+    syncStats: updateStats,
     setLayout: setLayout,
     focusLayer: focusLayer
   };

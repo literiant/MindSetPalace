@@ -98,6 +98,7 @@
       if (ok && q) ok = (d.n + ' ' + d.e + ' ' + d.d).toLowerCase().indexOf(q) >= 0;
       p.on = ok;
     }, this);
+    M.emit('atlas:filter');
   };
     Atlas.prototype.resize = function () {
     var r = this.cv.getBoundingClientRect();

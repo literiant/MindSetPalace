@@ -13,7 +13,17 @@
   function boot() {
     M.build();
     M.loadStyle();
-    M.on('style:changed', function () { if (M.atlas) M.atlas.applyTheme(M.style); });
+    var mdBtn = document.getElementById('modetoggle');
+    function syncModeBtn() {
+      var light = M.style.mode === 'light';
+      mdBtn.innerHTML = M.icon(light ? 'moon' : 'sun');
+      var t = light ? '切换深色主题' : '切换浅色主题';
+      mdBtn.title = t; mdBtn.setAttribute('aria-label', t);
+      mdBtn.setAttribute('aria-pressed', light ? 'true' : 'false');
+    }
+    mdBtn.onclick = function () { M.toggleMode(); M.Audio.blip(4, false); };
+    M.on('style:changed', function () { if (M.atlas) M.atlas.applyTheme(M.style); syncModeBtn(); });
+    syncModeBtn();
     M.applyStyle(true);
 
     M.Shell.init();

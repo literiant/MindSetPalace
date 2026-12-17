@@ -42,21 +42,7 @@ body.immersive .toast { bottom: 84px; }
 .lightbox .lb-x { display: grid; place-items: center; }
 .lightbox .lb-x .ic { width: 15px; height: 15px; }
 
-/* ── 控制台开合：默认关闭，右缘常驻唤出条 ── */
-.rail-open {
-  position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 70;
-  display: none; align-items: center; justify-content: center;
-  appearance: none; cursor: pointer; padding: 11px 6px;
-  background: var(--surface); color: var(--ink2); opacity: var(--chrome);
-  border: 1px solid var(--hair2); border-right: 0; border-radius: var(--r) 0 0 var(--r);
-  transition: color var(--t1), background var(--t1), border-color var(--t1), opacity var(--t1);
-}
-.rail-open .ic { width: 14px; height: 14px; }
-.rail-open:hover { opacity: 1; color: var(--acc); background: var(--acc-soft); border-color: var(--acc-line); }
-body.rail-closed .rail-open { display: flex; }
-body.immersive .rail-open,
-body.card-open .rail-open { display: none; }
-
+/* ── 控制台开合：默认关闭，只保留顶栏一个入口 ── */
 body.rail-closed { --rail: 0px; }
 body.rail-closed .rail {
   opacity: 0; pointer-events: none; padding: 0; border-left-width: 0; overflow: hidden;

@@ -6,6 +6,8 @@
 
 
   var KEY = 'mp.style.v1';
+  var DARK_KEY = 'mp.mode.dark.v1';
+  var lastDark = null;
   var DEF = M.THEMES[0].v;
   M.style = Object.assign({}, DEF);
   M.styleId = 'cinema';
@@ -28,8 +30,14 @@
     return 'rgba(' + base + ',' + (a == null ? s.hair : a) + ')';
   };
 
+  function rememberDark() {
+    if (M.style.mode !== 'dark') return;
+    lastDark = { id: M.styleId, v: Object.assign({}, M.style) };
+    M.store.setJSON(DARK_KEY, lastDark);
+  }
   M.applyStyle = function (silent) {
     var s = M.style, root = document.documentElement;
+    rememberDark();
     root.setAttribute('data-theme', M.styleId);
     root.setAttribute('data-mode', s.mode);
     var set = function (k, v) { root.style.setProperty(k, v); };
@@ -59,6 +67,27 @@
     set('--info', s.mode === 'light' ? '#1F6FB4' : '#2FB6FF');
     M.emit('style:changed', { silent: !!silent });
     if (!silent) M.saveStyle();
+  };
+
+  /* 黑白主题一键切换：切到浅色时暂存当前深色配方，再切回原样恢复 */
+  M.toggleMode = function () {
+    if (M.style.mode === 'light') {
+      var snap = lastDark || M.store.getJSON(DARK_KEY, null);
+      if (snap && snap.v && snap.v.field) {
+        M.styleId = snap.id || 'custom';
+        M.style = Object.assign({}, DEF, snap.v);
+      } else {
+        var d = M.THEMES.filter(function (x) { return x.v.mode !== 'light'; })[0] || M.THEMES[0];
+        M.styleId = d.id; M.style = Object.assign({}, d.v);
+      }
+    } else {
+      rememberDark();
+      var g = M.THEMES.filter(function (x) { return x.v.mode === 'light'; })[0];
+      if (!g) return M.style.mode;
+      M.styleId = g.id; M.style = Object.assign({}, g.v);
+    }
+    M.applyStyle();
+    return M.style.mode;
   };
 
   M.setTheme = function (id) {
